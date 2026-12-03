@@ -37,6 +37,7 @@ nav:
     - Links: links.md
     - Authenticated user: me.md
     - Pixels: pixels.md
+    - Share: shares.md
     - Teams: teams.md
     - Users: users.md
   - Roadmap: roadmap.md

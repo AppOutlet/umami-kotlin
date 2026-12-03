@@ -138,9 +138,9 @@ These endpoints are only available for admin users on self-hosted instances.
 
 ## Share
 
-- [ ] Creates a share page - `POST /api/share`
-- [ ] Gets a share page by ID - `GET /api/share/id/:shareId`
-- [ ] Updates a share page - `POST /api/share/id/:shareId`
-- [ ] Deletes a share page - `DELETE /api/share/id/:shareId`
-- [ ] Gets all share pages that belong to a website - `GET api/websites/:websiteId/shares`
-- [ ] Creates a share page belonging to a website - `POST api/websites/:websiteId/shares`
+- [x] Creates a share page - `POST /api/share`
+- [x] Gets a share page by ID - `GET /api/share/id/:shareId`
+- [x] Updates a share page - `POST /api/share/id/:shareId`
+- [x] Deletes a share page - `DELETE /api/share/id/:shareId`
+- [x] Gets all share pages that belong to a website - `GET api/websites/:websiteId/shares`
+- [x] Creates a share page belonging to a website - `POST api/websites/:websiteId/shares`

@@ -1,4 +1,4 @@
-package dev.appoutlet.kombu.navigation
+package dev.appoutlet.kombu
 
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.composables.icons.lucide.ChartColumn

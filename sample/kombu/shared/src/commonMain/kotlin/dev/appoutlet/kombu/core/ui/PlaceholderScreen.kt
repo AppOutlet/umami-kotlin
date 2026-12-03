@@ -1,4 +1,4 @@
-package dev.appoutlet.kombu.screen
+package dev.appoutlet.kombu.core.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,7 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import dev.appoutlet.kombu.ui.theme.spacing
+import dev.appoutlet.kombu.core.ui.theme.spacing
 
 @Composable
 fun PlaceholderScreen(title: String, hint: String, modifier: Modifier = Modifier) {

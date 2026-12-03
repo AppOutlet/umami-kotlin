@@ -62,5 +62,6 @@ Once initialized, the `UmamiApi` object provides access to various sub-APIs via 
 - `api.me()` - Manage the currently authenticated user.
 - `api.links()` - Manage shared links.
 - `api.pixels()` - Manage pixels.
+- `api.share()` - Manage public share pages.
 
 Please refer to the individual documentation pages for each feature for detailed usage.

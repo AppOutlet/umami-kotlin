@@ -1,0 +1,32 @@
+<resources>
+    <!-- region Common -->
+    <string name="common_app_name">Kombu</string>
+    <string name="common_confirm">Confirm</string>
+    <string name="common_cancel">Cancel</string>
+    <!-- endregion -->
+
+    <!-- region SignIn -->
+    <string name="sign_in_brand_headline">Analytics that stays close to the signal.</string>
+    <string name="sign_in_brand_subheadline">A focused workspace for understanding your websites, links, and content pixels.</string>
+    <string name="sign_in_brand_version">Kombu v%1$s</string>
+    <string name="sign_in_welcome">Welcome back</string>
+    <string name="sign_in_self_hosted_subtitle">Connect your self-hosted instance of Umami.</string>
+    <string name="sign_in_cloud_title">Connect to Umami Cloud</string>
+    <string name="sign_in_cloud_subtitle">Use your Cloud API key to open your analytics workspace.</string>
+    <string name="sign_in_footnote">By continuing, you agree with the terms and conditions</string>
+    <string name="sign_in_mode_self_hosted">Self-hosted</string>
+    <string name="sign_in_mode_cloud">Cloud</string>
+    <string name="sign_in_instance_url_label">Instance URL</string>
+    <string name="sign_in_instance_url_placeholder">https://analytics.example.com</string>
+    <string name="sign_in_username_label">Username</string>
+    <string name="sign_in_username_placeholder">you@example.com</string>
+    <string name="sign_in_password_label">Password</string>
+    <string name="sign_in_password_placeholder">Enter your password</string>
+    <string name="sign_in_password_show">Show</string>
+    <string name="sign_in_password_hide">Hide</string>
+    <string name="sign_in_api_key_label">API key</string>
+    <string name="sign_in_api_key_placeholder">umami_live_...</string>
+    <string name="sign_in_api_key_hint">Find this in your Cloud workspace settings.</string>
+    <string name="sign_in_submit">Continue to Kombu</string>
+    <!-- endregion -->
+</resources>

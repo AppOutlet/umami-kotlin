@@ -3,7 +3,6 @@ package dev.appoutlet.kombu.feature.insights
 import androidx.compose.runtime.Composable
 import dev.appoutlet.kombu.core.navigation.Navigation
 import dev.appoutlet.kombu.core.navigation.Route
-import dev.appoutlet.kombu.screen.InsightsScreen
 import kotlinx.serialization.Serializable
 import org.koin.core.annotation.Single
 

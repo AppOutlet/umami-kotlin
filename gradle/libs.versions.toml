@@ -1,34 +1,41 @@
 [versions]
 agp = "9.5.3"
 activityCompose = "1.13.0"
+buildKonfig = "0.24.1"
 android-compileSdk = "37"
-android-minSdk = "23"
+android-compileSdkMinor = "1"
+android-minSdk = "24"
 android-targetSdk = "37"
-compose = "1.12.2"
+compose = "1.13.0"
 coroutines = "1.11.0"
 detekt = "2.0.0-alpha.6"
 dokka = "2.3.0"
 kotest = "6.2.7"
 kotlin = "2.4.21"
 kombu-versionCode = "1"
+kombu-versionName = "1.0.0"
+kombu-versionUuid = "198fd94c-4cab-4167-b7cc-2ee195b5818e"
 ktor = "3.6.2"
 lifecycle = "2.11.0"
 maven-publish = "0.37.0"
-material3 = "1.12.0-alpha03"
-navigation = "2.9.2"
-navigation3 = "1.2.0-alpha02"
+material3 = "1.13.0"
+material3Adaptive = "1.4.0-alpha01"
+navigation = "2.10.0"
+navigation3 = "1.2.0"
 navigation3-browser = "1.1.0"
 nucleus = "2.5.18"
 koin = "4.2.2"
 koin-plugin = "1.2.3"
 lucide = "2.2.1"
 umami = "0.5.2"
+window = "1.5.1"
 
 [libraries]
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "material3" }
+compose-material3-adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "material3Adaptive" }
 compose-navigation = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigation" }
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
@@ -65,11 +72,15 @@ lucide = { module = "com.composables:icons-lucide-cmp", version.ref = "lucide" }
 navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 navigation3-browser = { module = "com.github.terrakok:navigation3-browser", version.ref = "navigation3-browser" }
 nucleus-application = { module = "dev.nucleusframework:nucleus.nucleus-application", version.ref = "nucleus" }
+nucleus-coreRuntime = { module = "dev.nucleusframework:nucleus.core-runtime", version.ref = "nucleus" }
 nucleus-decoratedWindow-tao = { module = "dev.nucleusframework:nucleus.decorated-window-tao", version.ref = "nucleus" }
+nucleus-systemInfo = { module = "dev.nucleusframework:nucleus.system-info", version.ref = "nucleus" }
+window-core = { module = "androidx.window:window-core", version.ref = "window" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+buildKonfig = { id = "com.codingfeline.buildkonfig", version.ref = "buildKonfig" }
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }

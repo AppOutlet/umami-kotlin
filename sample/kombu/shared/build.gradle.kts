@@ -1,9 +1,11 @@
+import com.codingfeline.buildkonfig.compiler.FieldSpec
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.library)
+    alias(libs.plugins.buildKonfig)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.serialization)
@@ -26,13 +28,23 @@ kotlin {
 
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
-        browser()
+        browser {
+            testTask {
+                useKarma {
+                    useChromeHeadlessNoSandbox()
+                }
+            }
+        }
         binaries.executable()
     }
 
     android {
        namespace = "dev.appoutlet.kombu.shared"
-       compileSdk = libs.versions.android.compileSdk.get().toInt()
+       compileSdk {
+           version = release(libs.versions.android.compileSdk.get().toInt()) {
+               minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+           }
+       }
        minSdk = libs.versions.android.minSdk.get().toInt()
 
        compilerOptions { jvmTarget = JvmTarget.JVM_11 }
@@ -48,6 +60,7 @@ kotlin {
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
+            implementation(libs.compose.material3.adaptive)
             implementation(libs.compose.ui)
             implementation(libs.compose.components.resources)
             implementation(libs.compose.ui.tooling.preview)
@@ -55,6 +68,7 @@ kotlin {
             implementation(libs.lifecycle.runtimeCompose)
             implementation(libs.lifecycle.viewmodelNavigation3)
             implementation(libs.navigation3.ui)
+            implementation(libs.window.core)
             implementation(libs.lucide)
             implementation(libs.koin.annotations)
             implementation(libs.koin.core)
@@ -97,4 +111,20 @@ detekt {
         "src/jvmMain/kotlin",
         "src/webMain/kotlin",
     )
+}
+
+buildkonfig {
+    packageName = "dev.appoutlet.kombu"
+    exposeObjectWithName.set("BuildKonfig")
+
+    defaultConfigs {
+        buildConfigField(FieldSpec.Type.INT, "versionCode", libs.versions.kombu.versionCode.get())
+        buildConfigField(FieldSpec.Type.STRING, "versionName", libs.versions.kombu.versionName.get())
+        buildConfigField(FieldSpec.Type.STRING, "versionUuid", libs.versions.kombu.versionUuid.get())
+        buildConfigField(FieldSpec.Type.BOOLEAN, "isDebug", "true")
+    }
+
+    defaultConfigs("release") {
+        buildConfigField(FieldSpec.Type.BOOLEAN, "isDebug", "false")
+    }
 }

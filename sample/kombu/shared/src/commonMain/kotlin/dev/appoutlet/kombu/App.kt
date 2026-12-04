@@ -1,7 +1,7 @@
 package dev.appoutlet.kombu
 
 import androidx.compose.runtime.Composable
-import dev.appoutlet.kombu.ui.theme.KombuTheme
+import dev.appoutlet.kombu.core.ui.theme.KombuTheme
 import org.koin.compose.KoinApplication
 import org.koin.plugin.module.dsl.koinConfiguration
 

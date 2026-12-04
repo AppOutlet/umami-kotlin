@@ -39,4 +39,5 @@ private fun getDefaultScreenPadding(): Dp {
 @Composable
 private fun getTopPadding() = getDefaultScreenPadding() + windowDecorationPadding()
 
+@Composable
 expect fun windowDecorationPadding(): Dp

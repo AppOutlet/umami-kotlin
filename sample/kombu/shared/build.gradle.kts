@@ -55,6 +55,7 @@ kotlin {
             implementation(libs.lifecycle.runtimeCompose)
             implementation(libs.lifecycle.viewmodelNavigation3)
             implementation(libs.navigation3.ui)
+            implementation(libs.window.core)
             implementation(libs.lucide)
             implementation(libs.koin.annotations)
             implementation(libs.koin.core)

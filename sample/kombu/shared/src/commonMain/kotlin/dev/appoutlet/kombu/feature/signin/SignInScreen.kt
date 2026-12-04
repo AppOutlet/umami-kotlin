@@ -1,5 +1,6 @@
 package dev.appoutlet.kombu.feature.signin
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -9,10 +10,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +48,7 @@ import umami_kotlin.sample.kombu.shared.generated.resources.Res
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_api_key_hint
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_api_key_label
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_api_key_placeholder
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_cloud_footnote
+import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_footnote
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_cloud_subtitle
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_cloud_title
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_instance_url_label
@@ -55,7 +59,6 @@ import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_password_hid
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_password_label
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_password_placeholder
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_password_show
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_self_hosted_footnote
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_self_hosted_subtitle
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_submit
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_username_label
@@ -131,6 +134,7 @@ private fun SignInContent(
                     .widthIn(min = 400.dp)
                     .weight(1f)
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .screenPadding(),
             )
         }
@@ -147,7 +151,6 @@ private fun SignInForm(
     showHeader: Boolean,
 ) {
     val controlsEnabled = enabled && !loading
-    val isCloud = state.mode == SignInMode.CLOUD
 
     Column(
         modifier = modifier.testTag("SignInScreen"),
@@ -161,50 +164,68 @@ private fun SignInForm(
             modifier = Modifier.widthInCompact(),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large),
         ) {
-
-            SignInFormHeader(isCloud = isCloud)
-
             SignInModeSelector(
                 selectedMode = state.mode,
                 enabled = controlsEnabled,
                 onModeSelected = { state.mode = it },
             )
 
-            when (state.mode) {
-                SignInMode.SELF_HOSTED -> SignInSelfHostedFields(
-                    state = state,
-                    enabled = controlsEnabled,
-                    onSignIn = onSignIn,
-                )
+            AnimatedContent(
+                targetState = state.mode,
+                modifier = Modifier.fillMaxWidth(),
+                label = "SignInModeContent",
+            ) { mode ->
+                when (mode) {
+                    SignInMode.SELF_HOSTED -> SignInSelfHostedContent(
+                        state = state,
+                        enabled = controlsEnabled,
+                        onSignIn = onSignIn,
+                    )
 
-                SignInMode.CLOUD -> SignInCloudFields(state = state, enabled = controlsEnabled)
+                    SignInMode.CLOUD -> SignInCloudContent(
+                        state = state,
+                        enabled = controlsEnabled,
+                    )
+                }
             }
 
             SignInSubmitButton(loading = loading, enabled = controlsEnabled, onClick = onSignIn)
-
-            SignInFormFootnote(isCloud = isCloud)
         }
     }
 }
 
 @Composable
-private fun SignInFormHeader(isCloud: Boolean) {
+private fun SignInSelfHostedContent(state: SignInFormState, enabled: Boolean, onSignIn: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)) {
+        SignInFormHeader(
+            title = Res.string.sign_in_welcome,
+            subtitle = Res.string.sign_in_self_hosted_subtitle,
+        )
+        SignInSelfHostedFields(state = state, enabled = enabled, onSignIn = onSignIn)
+    }
+}
+
+@Composable
+private fun SignInCloudContent(state: SignInFormState, enabled: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)) {
+        SignInFormHeader(
+            title = Res.string.sign_in_cloud_title,
+            subtitle = Res.string.sign_in_cloud_subtitle,
+        )
+        SignInCloudFields(state = state, enabled = enabled)
+    }
+}
+
+@Composable
+private fun SignInFormHeader(title: StringResource, subtitle: StringResource) {
     Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)) {
         Text(
-            text = if (isCloud) {
-                stringResource(Res.string.sign_in_cloud_title)
-            } else {
-                stringResource(Res.string.sign_in_welcome)
-            },
+            text = stringResource(title),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            text = if (isCloud) {
-                stringResource(Res.string.sign_in_cloud_subtitle)
-            } else {
-                stringResource(Res.string.sign_in_self_hosted_subtitle)
-            },
+            text = stringResource(subtitle),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -212,13 +233,9 @@ private fun SignInFormHeader(isCloud: Boolean) {
 }
 
 @Composable
-private fun SignInFormFootnote(isCloud: Boolean) {
+private fun SignInFormFootnote() {
     Text(
-        text = if (isCloud) {
-            stringResource(Res.string.sign_in_cloud_footnote)
-        } else {
-            stringResource(Res.string.sign_in_self_hosted_footnote)
-        },
+        text = stringResource(Res.string.sign_in_footnote),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
@@ -343,27 +360,35 @@ private fun SignInCloudFields(state: SignInFormState, enabled: Boolean) {
 
 @Composable
 private fun SignInSubmitButton(loading: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("SignInSubmit"),
-    ) {
-        if (loading) {
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .size(20.dp)
-                    .testTag("SignInLoading"),
-                color = MaterialTheme.colorScheme.onPrimary,
-            )
-        } else {
-            Text(
-                text = stringResource(Res.string.sign_in_submit),
-                style = MaterialTheme.typography.labelLarge,
-            )
+    Column {
+        Button(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("SignInSubmit")
+                .padding(bottom = MaterialTheme.spacing.extraSmall),
+        ) {
+            AnimatedContent(targetState = loading) { isLoading ->
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .size(20.dp)
+                            .testTag("SignInLoading"),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                } else {
+                    Text(
+                        text = stringResource(Res.string.sign_in_submit),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
         }
+
+        SignInFormFootnote()
     }
+
 }
 
 private val SignInMode.label: StringResource

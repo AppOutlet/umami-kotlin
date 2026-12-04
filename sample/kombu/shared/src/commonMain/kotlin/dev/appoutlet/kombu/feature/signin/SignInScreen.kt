@@ -14,28 +14,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_EXPANDED_LOWER_BOUND
@@ -45,25 +37,10 @@ import dev.appoutlet.kombu.core.ui.theme.spacing
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import umami_kotlin.sample.kombu.shared.generated.resources.Res
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_api_key_hint
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_api_key_label
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_api_key_placeholder
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_cloud_subtitle
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_cloud_title
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_footnote
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_instance_url_label
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_instance_url_placeholder
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_mode_cloud
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_mode_self_hosted
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_password_hide
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_password_label
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_password_placeholder
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_password_show
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_self_hosted_subtitle
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_submit
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_username_label
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_username_placeholder
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_welcome
 
 private val SignInFormPanelMinWidth = 400.dp
 
@@ -109,10 +86,10 @@ private fun SignInContent(
 ) {
     val signInFormMaxWidth by animateDpAsState(
         targetValue = if (showBrandPanel) {
-        SignInFormPanelMinWidth
-    } else {
-        WIDTH_DP_EXPANDED_LOWER_BOUND.dp
-    }
+            SignInFormPanelMinWidth
+        } else {
+            WIDTH_DP_EXPANDED_LOWER_BOUND.dp
+        },
     )
 
     Row {
@@ -197,29 +174,7 @@ private fun SignInForm(
 }
 
 @Composable
-private fun SignInSelfHostedContent(state: SignInFormState, enabled: Boolean, onSignIn: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)) {
-        SignInFormHeader(
-            title = Res.string.sign_in_welcome,
-            subtitle = Res.string.sign_in_self_hosted_subtitle,
-        )
-        SignInSelfHostedFields(state = state, enabled = enabled, onSignIn = onSignIn)
-    }
-}
-
-@Composable
-private fun SignInCloudContent(state: SignInFormState, enabled: Boolean) {
-    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)) {
-        SignInFormHeader(
-            title = Res.string.sign_in_cloud_title,
-            subtitle = Res.string.sign_in_cloud_subtitle,
-        )
-        SignInCloudFields(state = state, enabled = enabled)
-    }
-}
-
-@Composable
-private fun SignInFormHeader(title: StringResource, subtitle: StringResource) {
+internal fun SignInFormHeader(title: StringResource, subtitle: StringResource) {
     Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)) {
         Text(
             text = stringResource(title),
@@ -266,98 +221,6 @@ private fun SignInModeSelector(selectedMode: SignInMode, enabled: Boolean, onMod
             }
         }
     }
-}
-
-@Composable
-private fun SignInSelfHostedFields(state: SignInFormState, enabled: Boolean, onSignIn: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)) {
-        OutlinedTextField(
-            value = state.instanceUrl,
-            onValueChange = { state.instanceUrl = it },
-            label = { Text(stringResource(Res.string.sign_in_instance_url_label)) },
-            placeholder = { Text(stringResource(Res.string.sign_in_instance_url_placeholder)) },
-            enabled = enabled,
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Uri,
-                imeAction = ImeAction.Next,
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("SignInInstanceUrl"),
-        )
-        OutlinedTextField(
-            value = state.username,
-            onValueChange = { state.username = it },
-            label = { Text(stringResource(Res.string.sign_in_username_label)) },
-            placeholder = { Text(stringResource(Res.string.sign_in_username_placeholder)) },
-            enabled = enabled,
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Email,
-                imeAction = ImeAction.Next,
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("SignInUsername"),
-        )
-        SignInPasswordField(state = state, enabled = enabled, onSignIn = onSignIn)
-    }
-}
-
-@Composable
-private fun SignInPasswordField(state: SignInFormState, enabled: Boolean, onSignIn: () -> Unit) {
-    OutlinedTextField(
-        value = state.password,
-        onValueChange = { state.password = it },
-        label = { Text(stringResource(Res.string.sign_in_password_label)) },
-        placeholder = { Text(stringResource(Res.string.sign_in_password_placeholder)) },
-        enabled = enabled,
-        singleLine = true,
-        visualTransformation = if (state.passwordVisible) {
-            VisualTransformation.None
-        } else {
-            PasswordVisualTransformation()
-        },
-        trailingIcon = {
-            TextButton(
-                onClick = { state.passwordVisible = !state.passwordVisible },
-                enabled = enabled,
-            ) {
-                Text(
-                    if (state.passwordVisible) {
-                        stringResource(Res.string.sign_in_password_hide)
-                    } else {
-                        stringResource(Res.string.sign_in_password_show)
-                    },
-                )
-            }
-        },
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Password,
-            imeAction = ImeAction.Done,
-        ),
-        keyboardActions = KeyboardActions(onDone = { onSignIn() }),
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("SignInPassword"),
-    )
-}
-
-@Composable
-private fun SignInCloudFields(state: SignInFormState, enabled: Boolean) {
-    OutlinedTextField(
-        value = state.apiKey,
-        onValueChange = { state.apiKey = it },
-        label = { Text(stringResource(Res.string.sign_in_api_key_label)) },
-        placeholder = { Text(stringResource(Res.string.sign_in_api_key_placeholder)) },
-        supportingText = { Text(stringResource(Res.string.sign_in_api_key_hint)) },
-        enabled = enabled,
-        singleLine = true,
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("SignInApiKey"),
-    )
 }
 
 @Composable

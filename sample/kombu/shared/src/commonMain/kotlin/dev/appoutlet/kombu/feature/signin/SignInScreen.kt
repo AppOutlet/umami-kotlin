@@ -1,22 +1,18 @@
 package dev.appoutlet.kombu.feature.signin
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -26,7 +22,9 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -36,6 +34,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_EXPANDED_LOWER_BOUND
+import dev.appoutlet.kombu.core.ui.modifier.screenPadding
+import dev.appoutlet.kombu.core.ui.modifier.widthInCompact
 import dev.appoutlet.kombu.core.ui.theme.spacing
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -61,14 +62,7 @@ import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_username_lab
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_username_placeholder
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_welcome
 
-private val SignInWideLayoutBreakpoint = 840.dp
-private val SignInFormMaxWidth = 460.dp
-private val SignInBrandPanelWeight = 0.48f
-private val SignInFormPanelWeight = 0.52f
-private val SignInSubmitMinHeight = 48.dp
-private val SignInProgressSize = 20.dp
-private val SignInProgressStrokeWidth = 2.dp
-private val SignInModeWeight = 1f
+private val SignInFormPanelMinWidth = 400.dp
 
 /**
  * Sign-in screen for the Kombu sample, supporting self-hosted credentials and Umami Cloud API
@@ -85,81 +79,61 @@ fun SignInScreen(
     loading: Boolean = false,
     onSignIn: () -> Unit = {},
 ) {
-    BoxWithConstraints(
+    val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
+
+    Box(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        if (maxWidth >= SignInWideLayoutBreakpoint) {
-            SignInWideLayout(
-                state = state,
-                enabled = enabled,
-                loading = loading,
-                onSignIn = onSignIn,
-            )
-        } else {
-            SignInCompactLayout(
-                state = state,
-                enabled = enabled,
-                loading = loading,
-                onSignIn = onSignIn,
-            )
-        }
+        SignInContent(
+            state = state,
+            enabled = enabled,
+            loading = loading,
+            onSignIn = onSignIn,
+            showBrandPanel = windowSizeClass.isWidthAtLeastBreakpoint(WIDTH_DP_EXPANDED_LOWER_BOUND),
+        )
     }
 }
 
 @Composable
-private fun SignInWideLayout(state: SignInFormState, enabled: Boolean, loading: Boolean, onSignIn: () -> Unit) {
-    Row(Modifier.fillMaxSize()) {
-        SignInBrandPanel(
-            modifier = Modifier
-                .fillMaxHeight()
-                .weight(SignInBrandPanelWeight),
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxHeight()
-                .weight(SignInFormPanelWeight),
-            contentAlignment = Alignment.Center,
+private fun SignInContent(
+    state: SignInFormState,
+    enabled: Boolean,
+    loading: Boolean,
+    onSignIn: () -> Unit,
+    showBrandPanel: Boolean,
+) {
+    val signInFormMaxWidth by animateDpAsState(targetValue = if (showBrandPanel) {
+        SignInFormPanelMinWidth
+    } else {
+        WIDTH_DP_EXPANDED_LOWER_BOUND.dp
+    })
+
+    Row {
+        AnimatedVisibility(
+            modifier = Modifier.weight(1f),
+            visible = showBrandPanel,
         ) {
+            SignInBrandPanel(
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        Column(Modifier.widthIn(min = SignInFormPanelMinWidth, max = signInFormMaxWidth)) {
             SignInForm(
                 state = state,
                 enabled = enabled,
                 loading = loading,
                 onSignIn = onSignIn,
+                showHeader = showBrandPanel.not(),
                 modifier = Modifier
-                    .widthIn(max = SignInFormMaxWidth)
+                    .widthIn(min = 400.dp)
+                    .weight(1f)
                     .fillMaxWidth()
-                    .padding(MaterialTheme.spacing.extraLarge),
+                    .screenPadding(),
             )
         }
-    }
-}
-
-@Composable
-private fun SignInCompactLayout(state: SignInFormState, enabled: Boolean, loading: Boolean, onSignIn: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        SignInMobileHeader()
-        SignInForm(
-            state = state,
-            enabled = enabled,
-            loading = loading,
-            onSignIn = onSignIn,
-            modifier = Modifier
-                .widthIn(max = SignInFormMaxWidth)
-                .fillMaxWidth()
-                .padding(
-                    start = MaterialTheme.spacing.medium,
-                    top = MaterialTheme.spacing.large,
-                    end = MaterialTheme.spacing.medium,
-                    bottom = MaterialTheme.spacing.extraLarge,
-                ),
-        )
     }
 }
 
@@ -170,35 +144,46 @@ private fun SignInForm(
     loading: Boolean,
     onSignIn: () -> Unit,
     modifier: Modifier = Modifier,
+    showHeader: Boolean,
 ) {
     val controlsEnabled = enabled && !loading
     val isCloud = state.mode == SignInMode.CLOUD
 
     Column(
         modifier = modifier.testTag("SignInScreen"),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        SignInFormHeader(isCloud = isCloud)
-
-        SignInModeSelector(
-            selectedMode = state.mode,
-            enabled = controlsEnabled,
-            onModeSelected = { state.mode = it },
-        )
-
-        when (state.mode) {
-            SignInMode.SELF_HOSTED -> SignInSelfHostedFields(
-                state = state,
-                enabled = controlsEnabled,
-                onSignIn = onSignIn,
-            )
-
-            SignInMode.CLOUD -> SignInCloudFields(state = state, enabled = controlsEnabled)
+        AnimatedVisibility(visible = showHeader) {
+            SignInMobileHeader()
         }
 
-        SignInSubmitButton(loading = loading, enabled = controlsEnabled, onClick = onSignIn)
+        Column(
+            modifier = Modifier.widthInCompact(),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large),
+        ) {
 
-        SignInFormFootnote(isCloud = isCloud)
+            SignInFormHeader(isCloud = isCloud)
+
+            SignInModeSelector(
+                selectedMode = state.mode,
+                enabled = controlsEnabled,
+                onModeSelected = { state.mode = it },
+            )
+
+            when (state.mode) {
+                SignInMode.SELF_HOSTED -> SignInSelfHostedFields(
+                    state = state,
+                    enabled = controlsEnabled,
+                    onSignIn = onSignIn,
+                )
+
+                SignInMode.CLOUD -> SignInCloudFields(state = state, enabled = controlsEnabled)
+            }
+
+            SignInSubmitButton(loading = loading, enabled = controlsEnabled, onClick = onSignIn)
+
+            SignInFormFootnote(isCloud = isCloud)
+        }
     }
 }
 
@@ -255,7 +240,7 @@ private fun SignInModeSelector(selectedMode: SignInMode, enabled: Boolean, onMod
                 ),
                 icon = {},
                 modifier = Modifier
-                    .weight(SignInModeWeight)
+                    .weight(1f)
                     .testTag(mode.testTag),
             ) {
                 Text(text = stringResource(mode.label))
@@ -363,15 +348,13 @@ private fun SignInSubmitButton(loading: Boolean, enabled: Boolean, onClick: () -
         enabled = enabled,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = SignInSubmitMinHeight)
             .testTag("SignInSubmit"),
     ) {
         if (loading) {
             CircularProgressIndicator(
                 modifier = Modifier
-                    .size(SignInProgressSize)
+                    .size(20.dp)
                     .testTag("SignInLoading"),
-                strokeWidth = SignInProgressStrokeWidth,
                 color = MaterialTheme.colorScheme.onPrimary,
             )
         } else {

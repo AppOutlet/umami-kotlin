@@ -28,7 +28,6 @@ import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_brand_mark
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_brand_subheadline
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_brand_version
 
-private val SignInBrandPanelPadding = 64.dp
 private val SignInHeroMaxWidth = 460.dp
 private val SignInHeroTextMaxWidth = 390.dp
 private val SignInDesktopMarkSize = 40.dp
@@ -45,7 +44,7 @@ internal fun SignInBrandPanel(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxHeight()
             .background(MaterialTheme.colorScheme.primary)
-            .padding(SignInBrandPanelPadding),
+            .padding(MaterialTheme.spacing.extraLarge),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         SignInBrandMark(
@@ -84,17 +83,11 @@ internal fun SignInBrandPanel(modifier: Modifier = Modifier) {
 @Composable
 internal fun SignInMobileHeader(modifier: Modifier = Modifier) {
     SignInBrandMark(
+        modifier = modifier.fillMaxWidth().testTag("SignInMobileHeader").padding(bottom = MaterialTheme.spacing.large),
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         labelColor = MaterialTheme.colorScheme.onSurface,
         markSize = SignInMobileMarkSize,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(
-                horizontal = MaterialTheme.spacing.medium,
-                vertical = MaterialTheme.spacing.medium,
-            )
-            .testTag("SignInMobileHeader"),
     )
 }
 

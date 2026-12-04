@@ -6,12 +6,11 @@
     <!-- endregion -->
 
     <!-- region SignIn -->
-    <string name="sign_in_brand_mark">K</string>
     <string name="sign_in_brand_headline">Analytics that stays close to the signal.</string>
     <string name="sign_in_brand_subheadline">A focused workspace for understanding your websites, links, and content pixels.</string>
-    <string name="sign_in_brand_version">Umami analytics workspace · v1.0</string>
+    <string name="sign_in_brand_version">Kombu v%1$s</string>
     <string name="sign_in_welcome">Welcome back</string>
-    <string name="sign_in_self_hosted_subtitle">Connect your analytics workspace to continue.</string>
+    <string name="sign_in_self_hosted_subtitle">Connect your self-hosted instance of Umami.</string>
     <string name="sign_in_cloud_title">Connect to Umami Cloud</string>
     <string name="sign_in_cloud_subtitle">Use your Cloud API key to open your analytics workspace.</string>
     <string name="sign_in_footnote">By continuing, you agree with the terms and conditions</string>

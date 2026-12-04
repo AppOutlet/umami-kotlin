@@ -1,8 +1,8 @@
 package dev.appoutlet.kombu.feature.signin
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -20,11 +20,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.appoutlet.kombu.core.ui.theme.spacing
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import umami_kotlin.sample.kombu.shared.generated.resources.Res
 import umami_kotlin.sample.kombu.shared.generated.resources.common_app_name
+import umami_kotlin.sample.kombu.shared.generated.resources.ic_launcher
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_brand_headline
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_brand_mark
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_brand_subheadline
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_brand_version
 
@@ -34,6 +35,7 @@ private val SignInDesktopMarkSize = 40.dp
 private val SignInMobileMarkSize = 36.dp
 private const val SignInSubtitleAlpha = 0.85f
 private const val SignInFooterAlpha = 0.65f
+private const val KombuVersion = "1.0"
 
 /**
  * Full-height brand panel shown beside the form on wide screens.
@@ -48,8 +50,6 @@ internal fun SignInBrandPanel(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         SignInBrandMark(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             labelColor = MaterialTheme.colorScheme.onPrimary,
             markSize = SignInDesktopMarkSize,
         )
@@ -70,7 +70,7 @@ internal fun SignInBrandPanel(modifier: Modifier = Modifier) {
             )
         }
         Text(
-            text = stringResource(Res.string.sign_in_brand_version),
+            text = stringResource(Res.string.sign_in_brand_version, KombuVersion),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onPrimary.copy(alpha = SignInFooterAlpha),
         )
@@ -84,8 +84,6 @@ internal fun SignInBrandPanel(modifier: Modifier = Modifier) {
 internal fun SignInMobileHeader(modifier: Modifier = Modifier) {
     SignInBrandMark(
         modifier = modifier.fillMaxWidth().testTag("SignInMobileHeader").padding(bottom = MaterialTheme.spacing.large),
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
         labelColor = MaterialTheme.colorScheme.onSurface,
         markSize = SignInMobileMarkSize,
     )
@@ -93,8 +91,6 @@ internal fun SignInMobileHeader(modifier: Modifier = Modifier) {
 
 @Composable
 private fun SignInBrandMark(
-    containerColor: Color,
-    contentColor: Color,
     labelColor: Color,
     markSize: Dp,
     modifier: Modifier = Modifier,
@@ -104,18 +100,12 @@ private fun SignInBrandMark(
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(markSize)
-                .background(containerColor, MaterialTheme.shapes.medium),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(Res.string.sign_in_brand_mark),
-                style = MaterialTheme.typography.titleLarge,
-                color = contentColor,
-            )
-        }
+        Image(
+            painter = painterResource(Res.drawable.ic_launcher),
+            contentDescription = null,
+            modifier = Modifier.size(markSize),
+        )
+
         Text(
             text = stringResource(Res.string.common_app_name),
             style = MaterialTheme.typography.titleLarge,

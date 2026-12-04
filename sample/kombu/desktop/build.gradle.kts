@@ -54,7 +54,9 @@ dependencies {
     implementation(libs.coroutines.swing)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.nucleus.application)
+    implementation(libs.nucleus.coreRuntime)
     implementation(libs.nucleus.decoratedWindow.tao)
+    implementation(libs.nucleus.systemInfo)
 
     detektPlugins(libs.detekt.formatting)
 }

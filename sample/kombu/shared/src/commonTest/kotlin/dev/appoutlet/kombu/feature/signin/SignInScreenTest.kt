@@ -10,6 +10,11 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.appoutlet.kombu.core.ui.theme.KombuTheme
 import io.kotest.matchers.shouldBe
+import org.jetbrains.compose.resources.getString
+import umami_kotlin.sample.kombu.shared.generated.resources.Res
+import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_cloud_title
+import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_submit
+import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_welcome
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
@@ -18,11 +23,11 @@ class SignInScreenTest {
     fun `should render the self hosted sign in form`() = runComposeUiTest {
         setContent { KombuTheme { SignInScreen() } }
 
-        onNodeWithText("Welcome back").assertIsDisplayed()
+        onNodeWithText(getString(Res.string.sign_in_welcome)).assertIsDisplayed()
         onNodeWithTag("SignInInstanceUrl").assertIsDisplayed()
         onNodeWithTag("SignInUsername").assertIsDisplayed()
         onNodeWithTag("SignInPassword").assertIsDisplayed()
-        onNodeWithText("Continue to Kombu").assertIsDisplayed()
+        onNodeWithText(getString(Res.string.sign_in_submit)).assertIsDisplayed()
     }
 
     @Test
@@ -31,7 +36,7 @@ class SignInScreenTest {
 
         onNodeWithTag("SignInModeCloud").performClick()
 
-        onNodeWithText("Connect to Umami Cloud").assertIsDisplayed()
+        onNodeWithText(getString(Res.string.sign_in_cloud_title)).assertIsDisplayed()
         onNodeWithTag("SignInApiKey").assertIsDisplayed()
     }
 

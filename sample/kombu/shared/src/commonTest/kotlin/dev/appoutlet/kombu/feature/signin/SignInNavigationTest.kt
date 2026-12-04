@@ -23,7 +23,7 @@ class SignInNavigationTest {
     @Test
     fun `should register the sign in route in the route registry`() {
         SignInNavigation().setup(
-            EntryProviderScope<Route> { error("Unexpected fallback for $it") },
+            EntryProviderScope { error("Unexpected fallback for $it") },
         )
 
         RouteRegistry.restore(SignInRoute.key, emptyMap()) shouldBe SignInRoute

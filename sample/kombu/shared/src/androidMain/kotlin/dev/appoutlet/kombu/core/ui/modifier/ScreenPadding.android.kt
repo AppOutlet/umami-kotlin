@@ -7,7 +7,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 
 @Composable
-actual fun windowDecorationPadding() : Dp {
+actual fun windowDecorationPadding(): Dp {
     val density = LocalDensity.current
 
     return with(density) {

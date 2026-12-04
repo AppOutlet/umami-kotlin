@@ -1,7 +1,6 @@
 package dev.appoutlet.kombu.feature.signin
 
 import androidx.navigation3.runtime.EntryProviderScope
-import dev.appoutlet.kombu.core.navigation.Route
 import dev.appoutlet.kombu.core.navigation.RouteRegistry
 import io.kotest.matchers.shouldBe
 import kotlin.test.AfterTest

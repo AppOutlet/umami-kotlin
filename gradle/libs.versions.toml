@@ -1,6 +1,7 @@
 [versions]
 agp = "9.5.3"
 activityCompose = "1.13.0"
+buildKonfig = "0.24.1"
 android-compileSdk = "37"
 android-minSdk = "23"
 android-targetSdk = "37"
@@ -11,6 +12,8 @@ dokka = "2.3.0"
 kotest = "6.2.7"
 kotlin = "2.4.21"
 kombu-versionCode = "1"
+kombu-versionName = "1.0.0"
+kombu-versionUuid = "198fd94c-4cab-4167-b7cc-2ee195b5818e"
 ktor = "3.6.2"
 lifecycle = "2.11.0"
 maven-publish = "0.37.0"
@@ -76,6 +79,7 @@ window-core = { module = "androidx.window:window-core", version.ref = "window" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+buildKonfig = { id = "com.codingfeline.buildkonfig", version.ref = "buildKonfig" }
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }

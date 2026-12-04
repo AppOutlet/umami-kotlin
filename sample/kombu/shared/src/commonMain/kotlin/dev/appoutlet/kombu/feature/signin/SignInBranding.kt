@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.appoutlet.kombu.BuildKonfig
 import dev.appoutlet.kombu.core.ui.theme.spacing
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -35,7 +36,6 @@ private val SignInDesktopMarkSize = 40.dp
 private val SignInMobileMarkSize = 36.dp
 private const val SignInSubtitleAlpha = 0.85f
 private const val SignInFooterAlpha = 0.65f
-private const val KombuVersion = "1.0"
 
 /**
  * Full-height brand panel shown beside the form on wide screens.
@@ -70,7 +70,7 @@ internal fun SignInBrandPanel(modifier: Modifier = Modifier) {
             )
         }
         Text(
-            text = stringResource(Res.string.sign_in_brand_version, KombuVersion),
+            text = stringResource(Res.string.sign_in_brand_version, BuildKonfig.versionName),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onPrimary.copy(alpha = SignInFooterAlpha),
         )

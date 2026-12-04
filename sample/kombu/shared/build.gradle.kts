@@ -1,9 +1,11 @@
+import com.codingfeline.buildkonfig.compiler.FieldSpec
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.library)
+    alias(libs.plugins.buildKonfig)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.serialization)
@@ -99,4 +101,20 @@ detekt {
         "src/jvmMain/kotlin",
         "src/webMain/kotlin",
     )
+}
+
+buildkonfig {
+    packageName = "dev.appoutlet.kombu"
+    exposeObjectWithName.set("BuildKonfig")
+
+    defaultConfigs {
+        buildConfigField(FieldSpec.Type.INT, "versionCode", libs.versions.kombu.versionCode.get())
+        buildConfigField(FieldSpec.Type.STRING, "versionName", libs.versions.kombu.versionName.get())
+        buildConfigField(FieldSpec.Type.STRING, "versionUuid", libs.versions.kombu.versionUuid.get())
+        buildConfigField(FieldSpec.Type.BOOLEAN, "isDebug", "true")
+    }
+
+    defaultConfigs("release") {
+        buildConfigField(FieldSpec.Type.BOOLEAN, "isDebug", "false")
+    }
 }

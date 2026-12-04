@@ -48,9 +48,9 @@ import umami_kotlin.sample.kombu.shared.generated.resources.Res
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_api_key_hint
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_api_key_label
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_api_key_placeholder
-import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_footnote
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_cloud_subtitle
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_cloud_title
+import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_footnote
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_instance_url_label
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_instance_url_placeholder
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_mode_cloud
@@ -107,11 +107,13 @@ private fun SignInContent(
     onSignIn: () -> Unit,
     showBrandPanel: Boolean,
 ) {
-    val signInFormMaxWidth by animateDpAsState(targetValue = if (showBrandPanel) {
+    val signInFormMaxWidth by animateDpAsState(
+        targetValue = if (showBrandPanel) {
         SignInFormPanelMinWidth
     } else {
         WIDTH_DP_EXPANDED_LOWER_BOUND.dp
-    })
+    }
+    )
 
     Row {
         AnimatedVisibility(
@@ -388,7 +390,6 @@ private fun SignInSubmitButton(loading: Boolean, enabled: Boolean, onClick: () -
 
         SignInFormFootnote()
     }
-
 }
 
 private val SignInMode.label: StringResource

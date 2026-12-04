@@ -17,9 +17,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.appoutlet.kombu.BuildKonfig
+import dev.appoutlet.kombu.core.ui.modifier.widthInCompact
 import dev.appoutlet.kombu.core.ui.theme.spacing
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -29,13 +29,6 @@ import umami_kotlin.sample.kombu.shared.generated.resources.ic_launcher
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_brand_headline
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_brand_subheadline
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_brand_version
-
-private val SignInHeroMaxWidth = 460.dp
-private val SignInHeroTextMaxWidth = 390.dp
-private val SignInDesktopMarkSize = 40.dp
-private val SignInMobileMarkSize = 36.dp
-private const val SignInSubtitleAlpha = 0.85f
-private const val SignInFooterAlpha = 0.65f
 
 /**
  * Full-height brand panel shown beside the form on wide screens.
@@ -49,12 +42,10 @@ internal fun SignInBrandPanel(modifier: Modifier = Modifier) {
             .padding(MaterialTheme.spacing.extraLarge),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        SignInBrandMark(
-            labelColor = MaterialTheme.colorScheme.onPrimary,
-            markSize = SignInDesktopMarkSize,
-        )
+        SignInBrandMark(labelColor = MaterialTheme.colorScheme.onPrimary)
+
         Column(
-            modifier = Modifier.widthIn(max = SignInHeroMaxWidth),
+            modifier = Modifier.widthInCompact(),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
         ) {
             Text(
@@ -65,14 +56,14 @@ internal fun SignInBrandPanel(modifier: Modifier = Modifier) {
             Text(
                 text = stringResource(Res.string.sign_in_brand_subheadline),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = SignInSubtitleAlpha),
-                modifier = Modifier.widthIn(max = SignInHeroTextMaxWidth),
+                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .8f),
+                modifier = Modifier.widthIn(max = 390.dp),
             )
         }
         Text(
             text = stringResource(Res.string.sign_in_brand_version, BuildKonfig.versionName),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = SignInFooterAlpha),
+            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .8f),
         )
     }
 }
@@ -85,16 +76,11 @@ internal fun SignInMobileHeader(modifier: Modifier = Modifier) {
     SignInBrandMark(
         modifier = modifier.fillMaxWidth().testTag("SignInMobileHeader").padding(bottom = MaterialTheme.spacing.large),
         labelColor = MaterialTheme.colorScheme.onSurface,
-        markSize = SignInMobileMarkSize,
     )
 }
 
 @Composable
-private fun SignInBrandMark(
-    labelColor: Color,
-    markSize: Dp,
-    modifier: Modifier = Modifier,
-) {
+private fun SignInBrandMark(labelColor: Color, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
@@ -103,7 +89,7 @@ private fun SignInBrandMark(
         Image(
             painter = painterResource(Res.drawable.ic_launcher),
             contentDescription = null,
-            modifier = Modifier.size(markSize),
+            modifier = Modifier.size(40.dp),
         )
 
         Text(

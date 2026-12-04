@@ -32,9 +32,9 @@ private fun kombuTextStyle(
     fontWeight: FontWeight,
     letterSpacing: TextUnit = TextUnit.Unspecified,
 ) = TextStyle(
-    fontFamily = KombuFontFamily,
     fontSize = fontSize,
-    lineHeight = lineHeight,
     fontWeight = fontWeight,
+    fontFamily = KombuFontFamily,
+    lineHeight = lineHeight,
     letterSpacing = letterSpacing,
 )

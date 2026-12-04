@@ -30,7 +30,7 @@ private fun getDefaultScreenPadding(): Dp {
             MaterialTheme.spacing.small
         } else {
             MaterialTheme.spacing.medium
-        }
+        },
     )
 
     return defaultScreenPadding

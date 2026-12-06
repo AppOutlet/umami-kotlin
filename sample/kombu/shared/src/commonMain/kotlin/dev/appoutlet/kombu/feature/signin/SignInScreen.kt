@@ -25,6 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -46,19 +49,11 @@ private val SignInFormPanelMinWidth = 400.dp
 
 /**
  * Sign-in screen for the Kombu sample, supporting self-hosted credentials and Umami Cloud API
- * keys. The screen owns only local UI state; submitting the form is delegated to [onSignIn].
- *
- * @param enabled whether the form accepts input. Combine with [loading] through the screen itself.
- * @param loading whether a sign-in attempt is in flight, disabling the form and showing progress.
+ * keys. The selected mode and the form values live in Compose only; [SignInState] models just the
+ * sign-in operation.
  */
 @Composable
-fun SignInScreen(
-    modifier: Modifier = Modifier,
-    state: SignInFormState = rememberSignInFormState(),
-    enabled: Boolean = true,
-    loading: Boolean = false,
-    onSignIn: () -> Unit = {},
-) {
+fun SignInScreen(state: SignInState, onEvent: (SignInEvent) -> Unit, modifier: Modifier = Modifier) {
     val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
 
     Box(
@@ -68,22 +63,14 @@ fun SignInScreen(
     ) {
         SignInContent(
             state = state,
-            enabled = enabled,
-            loading = loading,
-            onSignIn = onSignIn,
+            onEvent = onEvent,
             showBrandPanel = windowSizeClass.isWidthAtLeastBreakpoint(WIDTH_DP_EXPANDED_LOWER_BOUND),
         )
     }
 }
 
 @Composable
-private fun SignInContent(
-    state: SignInFormState,
-    enabled: Boolean,
-    loading: Boolean,
-    onSignIn: () -> Unit,
-    showBrandPanel: Boolean,
-) {
+private fun SignInContent(state: SignInState, onEvent: (SignInEvent) -> Unit, showBrandPanel: Boolean) {
     val signInFormMaxWidth by animateDpAsState(
         targetValue = if (showBrandPanel) {
             SignInFormPanelMinWidth
@@ -105,9 +92,7 @@ private fun SignInContent(
         Column(Modifier.widthIn(min = SignInFormPanelMinWidth, max = signInFormMaxWidth)) {
             SignInForm(
                 state = state,
-                enabled = enabled,
-                loading = loading,
-                onSignIn = onSignIn,
+                onEvent = onEvent,
                 showHeader = showBrandPanel.not(),
                 modifier = Modifier
                     .widthIn(min = 400.dp)
@@ -122,14 +107,15 @@ private fun SignInContent(
 
 @Composable
 private fun SignInForm(
-    state: SignInFormState,
-    enabled: Boolean,
-    loading: Boolean,
-    onSignIn: () -> Unit,
+    state: SignInState,
+    onEvent: (SignInEvent) -> Unit,
     modifier: Modifier = Modifier,
     showHeader: Boolean,
 ) {
-    val controlsEnabled = enabled && !loading
+    val controlsEnabled = state !is SignInState.Submitting
+    val errorMessage = (state as? SignInState.Error)?.message
+
+    var mode by remember { mutableStateOf(SignInMode.SELF_HOSTED) }
 
     Column(
         modifier = modifier.testTag("SignInScreen"),
@@ -144,31 +130,40 @@ private fun SignInForm(
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large),
         ) {
             SignInModeSelector(
-                selectedMode = state.mode,
+                selectedMode = mode,
                 enabled = controlsEnabled,
-                onModeSelected = { state.mode = it },
+                onModeSelected = { mode = it },
             )
 
             AnimatedContent(
-                targetState = state.mode,
+                targetState = mode,
                 modifier = Modifier.fillMaxWidth(),
                 label = "SignInModeContent",
-            ) { mode ->
-                when (mode) {
+            ) { selectedMode ->
+                when (selectedMode) {
                     SignInMode.SELF_HOSTED -> SignInSelfHostedContent(
-                        state = state,
                         enabled = controlsEnabled,
-                        onSignIn = onSignIn,
+                        loading = state is SignInState.Submitting,
+                        error = errorMessage,
+                        onSubmit = { instanceUrl, username, password ->
+                            onEvent(
+                                SignInEvent.SignInSelfHostedEvent(
+                                    url = instanceUrl,
+                                    username = username,
+                                    password = password,
+                                ),
+                            )
+                        },
                     )
 
                     SignInMode.CLOUD -> SignInCloudContent(
-                        state = state,
                         enabled = controlsEnabled,
+                        loading = state is SignInState.Submitting,
+                        error = errorMessage,
+                        onSubmit = { apiKey -> onEvent(SignInEvent.SignInCloud(apiKey)) },
                     )
                 }
             }
-
-            SignInSubmitButton(loading = loading, enabled = controlsEnabled, onClick = onSignIn)
         }
     }
 }
@@ -201,6 +196,16 @@ private fun SignInFormFootnote() {
 }
 
 @Composable
+internal fun SignInErrorMessage(message: StringResource) {
+    Text(
+        text = stringResource(message),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
 private fun SignInModeSelector(selectedMode: SignInMode, enabled: Boolean, onModeSelected: (SignInMode) -> Unit) {
     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
         SignInMode.entries.forEachIndexed { index, mode ->
@@ -224,7 +229,7 @@ private fun SignInModeSelector(selectedMode: SignInMode, enabled: Boolean, onMod
 }
 
 @Composable
-private fun SignInSubmitButton(loading: Boolean, enabled: Boolean, onClick: () -> Unit) {
+internal fun SignInSubmitButton(loading: Boolean, enabled: Boolean, onClick: () -> Unit) {
     Column {
         Button(
             onClick = onClick,

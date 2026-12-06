@@ -27,6 +27,10 @@
     <string name="sign_in_api_key_label">API key</string>
     <string name="sign_in_api_key_placeholder">umami_live_...</string>
     <string name="sign_in_api_key_hint">Find this in your Cloud workspace settings.</string>
+    <string name="sign_in_error_api_key">We could not sign you in. Check your API key and try again.</string>
+    <string name="sign_in_error_credentials">We could not sign you in. Check your username and password and try again.</string>
+    <string name="sign_in_error_host">We could not reach the server. Check the instance URL and try again.</string>
+    <string name="sign_in_error_generic">Something went wrong while signing you in. Please try again.</string>
     <string name="sign_in_submit">Continue to Kombu</string>
     <!-- endregion -->
 </resources>

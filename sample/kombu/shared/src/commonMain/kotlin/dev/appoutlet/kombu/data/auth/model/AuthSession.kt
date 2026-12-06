@@ -10,8 +10,4 @@ import kotlinx.serialization.Serializable
  * Umami Cloud sessions.
  */
 @Serializable
-internal data class AuthSession(
-    val authType: AuthType,
-    val session: Session,
-    val instanceUrl: String? = null,
-)
+internal data class AuthSession(val authType: AuthType, val session: Session, val instanceUrl: String? = null)

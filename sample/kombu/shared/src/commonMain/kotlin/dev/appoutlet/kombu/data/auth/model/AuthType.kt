@@ -4,5 +4,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class AuthType {
-    CLOUD, SELF_HOSTED;
+    CLOUD,
+    SELF_HOSTED,
 }

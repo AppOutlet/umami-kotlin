@@ -24,12 +24,7 @@ internal class AuthRepository(private val authSessionStore: AuthSessionStore) {
         return session
     }
 
-    suspend fun signInToSelfHosted(
-        api: UmamiApi,
-        instanceUrl: String,
-        username: String,
-        password: String,
-    ): Session {
+    suspend fun signInToSelfHosted(api: UmamiApi, instanceUrl: String, username: String, password: String): Session {
         val session = api.auth().login(username, password)
         authSessionStore.save(AuthSession(AuthType.SELF_HOSTED, session, instanceUrl))
         return session

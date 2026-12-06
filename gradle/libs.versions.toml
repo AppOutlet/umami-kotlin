@@ -23,7 +23,7 @@ material3Adaptive = "1.4.0-alpha01"
 navigation = "2.10.0"
 navigation3 = "1.2.0"
 navigation3-browser = "1.1.0"
-nucleus = "2.5.18"
+nucleus = "3.0.3"
 koin = "4.2.2"
 koin-plugin = "1.2.3"
 ksafe = "3.3.2"
@@ -77,7 +77,6 @@ navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui",
 navigation3-browser = { module = "com.github.terrakok:navigation3-browser", version.ref = "navigation3-browser" }
 nucleus-application = { module = "dev.nucleusframework:nucleus.nucleus-application", version.ref = "nucleus" }
 nucleus-coreRuntime = { module = "dev.nucleusframework:nucleus.core-runtime", version.ref = "nucleus" }
-nucleus-decoratedWindow-tao = { module = "dev.nucleusframework:nucleus.decorated-window-tao", version.ref = "nucleus" }
 nucleus-systemInfo = { module = "dev.nucleusframework:nucleus.system-info", version.ref = "nucleus" }
 orbit-compose = { module = "org.orbit-mvi:orbit-compose", version.ref = "orbit" }
 orbit-core = { module = "org.orbit-mvi:orbit-core", version.ref = "orbit" }

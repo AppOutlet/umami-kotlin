@@ -5,11 +5,10 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.rememberWindowState
 import dev.nucleusframework.application.DecoratedWindow
-import dev.nucleusframework.application.NucleusBackend
 import dev.nucleusframework.application.nucleusApplication
 import dev.nucleusframework.window.TitleBar
 
-fun main() = nucleusApplication(backend = NucleusBackend.Tao) {
+fun main(args: Array<String>) = nucleusApplication(args = args, dockIconFollowsWindows = true) {
     DecoratedWindow(
         onCloseRequest = ::exitApplication,
         title = "Kombu",

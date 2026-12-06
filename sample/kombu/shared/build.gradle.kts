@@ -60,6 +60,7 @@ kotlin {
 
         commonMain.dependencies {
             implementation(projects.umamiApi)
+            implementation(libs.ktor.client.core)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)

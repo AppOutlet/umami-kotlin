@@ -1,4 +1,4 @@
-package dev.appoutlet.kombu.di
+package dev.appoutlet.kombu.core.ksafe
 
 import android.content.Context
 import eu.anifantakis.lib.ksafe.KSafe
@@ -8,7 +8,7 @@ import org.koin.core.annotation.Single
 
 @Module
 @Configuration
-actual class PlatformModule {
+actual class KsafeModule {
     @Single
     fun kSafe(context: Context): KSafe = KSafe(
         context = context,

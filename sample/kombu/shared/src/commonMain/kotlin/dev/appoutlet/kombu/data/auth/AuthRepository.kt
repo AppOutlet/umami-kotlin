@@ -16,8 +16,7 @@ import org.koin.core.annotation.Single
 @Single
 internal class AuthRepository {
 
-    suspend fun signInToCloud(api: UmamiApi, apiKey: String): Session =
-        api.auth().login(apiKey)
+    suspend fun signInToCloud(api: UmamiApi, apiKey: String): Session = api.auth().login(apiKey)
 
     suspend fun signInToSelfHosted(api: UmamiApi, username: String, password: String): Session =
         api.auth().login(username, password)

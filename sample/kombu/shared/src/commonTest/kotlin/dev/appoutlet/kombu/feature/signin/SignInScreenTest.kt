@@ -13,6 +13,7 @@ import io.kotest.matchers.shouldBe
 import org.jetbrains.compose.resources.getString
 import umami_kotlin.sample.kombu.shared.generated.resources.Res
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_cloud_title
+import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_error_generic
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_submit
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_welcome
 import kotlin.test.Test
@@ -21,7 +22,7 @@ import kotlin.test.Test
 class SignInScreenTest {
     @Test
     fun `should render the self hosted sign in form`() = runComposeUiTest {
-        setContent { KombuTheme { SignInScreen() } }
+        setContent { KombuTheme { SignInScreen(state = SignInState.Idle, onEvent = {}) } }
 
         onNodeWithText(getString(Res.string.sign_in_welcome)).assertIsDisplayed()
         onNodeWithTag("SignInInstanceUrl").assertIsDisplayed()
@@ -32,7 +33,7 @@ class SignInScreenTest {
 
     @Test
     fun `should switch to the cloud sign in form`() = runComposeUiTest {
-        setContent { KombuTheme { SignInScreen() } }
+        setContent { KombuTheme { SignInScreen(state = SignInState.Idle, onEvent = {}) } }
 
         onNodeWithTag("SignInModeCloud").performClick()
 
@@ -41,22 +42,78 @@ class SignInScreenTest {
     }
 
     @Test
-    fun `should keep typed values in the form state`() = runComposeUiTest {
-        val state = SignInFormState()
-        setContent { KombuTheme { SignInScreen(state = state) } }
+    fun `should dispatch the self hosted sign in event`() = runComposeUiTest {
+        val events = mutableListOf<SignInEvent>()
+
+        setContent {
+            KombuTheme {
+                SignInScreen(
+                    state = SignInState.Idle,
+                    onEvent = { events += it },
+                )
+            }
+        }
 
         onNodeWithTag("SignInInstanceUrl").performTextInput("https://analytics.example.com")
         onNodeWithTag("SignInUsername").performTextInput("you@example.com")
         onNodeWithTag("SignInPassword").performTextInput("secret")
+        onNodeWithTag("SignInSubmit").performClick()
 
-        state.instanceUrl shouldBe "https://analytics.example.com"
-        state.username shouldBe "you@example.com"
-        state.password shouldBe "secret"
+        events.last() shouldBe SignInEvent.SignInSelfHostedEvent(
+            url = "https://analytics.example.com",
+            username = "you@example.com",
+            password = "secret",
+        )
     }
 
     @Test
-    fun `should disable the form while loading`() = runComposeUiTest {
-        setContent { KombuTheme { SignInScreen(loading = true) } }
+    fun `should dispatch the cloud sign in event`() = runComposeUiTest {
+        val events = mutableListOf<SignInEvent>()
+
+        setContent {
+            KombuTheme {
+                SignInScreen(
+                    state = SignInState.Idle,
+                    onEvent = { events += it },
+                )
+            }
+        }
+
+        onNodeWithTag("SignInModeCloud").performClick()
+        onNodeWithTag("SignInApiKey").performTextInput("api-key")
+        onNodeWithTag("SignInSubmit").performClick()
+
+        events.last() shouldBe SignInEvent.SignInCloud("api-key")
+    }
+
+    @Test
+    fun `should not dispatch an event when the form is blank`() = runComposeUiTest {
+        val events = mutableListOf<SignInEvent>()
+
+        setContent {
+            KombuTheme {
+                SignInScreen(
+                    state = SignInState.Idle,
+                    onEvent = { events += it },
+                )
+            }
+        }
+
+        onNodeWithTag("SignInSubmit").performClick()
+
+        events shouldBe emptyList()
+    }
+
+    @Test
+    fun `should disable the form while submitting`() = runComposeUiTest {
+        setContent {
+            KombuTheme {
+                SignInScreen(
+                    state = SignInState.Submitting,
+                    onEvent = {},
+                )
+            }
+        }
 
         onNodeWithTag("SignInLoading").assertIsDisplayed()
         onNodeWithTag("SignInSubmit").assertIsNotEnabled()
@@ -64,10 +121,16 @@ class SignInScreenTest {
     }
 
     @Test
-    fun `should disable the form when not enabled`() = runComposeUiTest {
-        setContent { KombuTheme { SignInScreen(enabled = false) } }
+    fun `should show an error message`() = runComposeUiTest {
+        setContent {
+            KombuTheme {
+                SignInScreen(
+                    state = SignInState.Error(Res.string.sign_in_error_generic),
+                    onEvent = {},
+                )
+            }
+        }
 
-        onNodeWithTag("SignInSubmit").assertIsNotEnabled()
-        onNodeWithTag("SignInPassword").assertIsNotEnabled()
+        onNodeWithText(getString(Res.string.sign_in_error_generic)).assertIsDisplayed()
     }
 }

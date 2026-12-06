@@ -26,7 +26,8 @@ import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_error_host
 internal class SignInViewModel(
     private val authRepository: AuthRepository,
     private val umamiRepository: UmamiRepository,
-) : ViewModel(), OrbitContainerHost<SignInState, SignInState, SignInSideEffect> {
+) : ViewModel(),
+    OrbitContainerHost<SignInState, SignInState, SignInSideEffect> {
 
     override val container = orbitContainer<SignInState, SignInSideEffect>(
         initialState = SignInState.Idle,
@@ -50,11 +51,11 @@ internal class SignInViewModel(
             postSideEffect(SignInSideEffect.GoToMain)
         } catch (exception: CancellationException) {
             throw exception
-        } catch (exception: ClientRequestException) {
+        } catch (_: ClientRequestException) {
             reduce { SignInState.Error(Res.string.sign_in_error_api_key) }
-        } catch (exception: UnresolvedAddressException) {
+        } catch (_: UnresolvedAddressException) {
             reduce { SignInState.Error(Res.string.sign_in_error_host) }
-        } catch (exception: Exception) {
+        } catch (_: Exception) {
             reduce { SignInState.Error(Res.string.sign_in_error_generic) }
         }
     }
@@ -70,11 +71,11 @@ internal class SignInViewModel(
             postSideEffect(SignInSideEffect.GoToMain)
         } catch (exception: CancellationException) {
             throw exception
-        } catch (exception: ClientRequestException) {
+        } catch (_: ClientRequestException) {
             reduce { SignInState.Error(Res.string.sign_in_error_credentials) }
-        } catch (exception: UnresolvedAddressException) {
+        } catch (_: UnresolvedAddressException) {
             reduce { SignInState.Error(Res.string.sign_in_error_host) }
-        } catch (exception: Exception) {
+        } catch (_: Exception) {
             reduce { SignInState.Error(Res.string.sign_in_error_generic) }
         }
     }

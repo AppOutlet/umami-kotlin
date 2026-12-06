@@ -5,11 +5,19 @@ Target: `sample/kombu/Kombu.figcraft`.
 
 Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked / needs decision
 
+> **Blocker (2026-12-05 00:20):** Paper's weekly MCP quota ran out again mid-run — this time
+> "resets in 7 days". Reads allowed this window: one pilot board plus three more, enough to
+> finish Authentication. Remaining 15 artboards need Paper Pro or the next weekly window.
+> The converter (`migrate.mjs`) is written and proven; rerunning it is a one-liner.
+>
 > **Blocker (2026-12-04):** Paper's MCP read quota is still exhausted — every read now refuses
 > ("Weekly MCP limit reached. It resets tomorrow."), including `get_tokens`; only `get_basic_info`
 > answers. The Paper server is reachable again (port 29979) but rate-limited server-side.
-> Done and **saved**: theme (90 variables, 15 text styles), 6 pages, Authentication • Desktop.
-> The other 18 artboards need the quota back (or Paper Pro).
+> Done and **saved**: theme (90 variables, 15 text styles), 7 pages, Authentication • Desktop,
+> component library (Brand, Tab set, Input, Button). The other 18 artboards need the quota back.
+>
+> **Scheduled resume:** automation `aut_242c774e3001ThI9j2kycS3Cow` fires 2026-12-04 23:48 WET
+> (~3h after Paper's "resets in 3 hours"), prompting this session to continue the migration.
 
 ## 0. Prep
 
@@ -68,9 +76,9 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked / needs d
 ### Authentication (138 nodes)
 
 - [x] Authentication • Desktop 1440×900 — rebuilt (auto layout from the markup captured before the quota ran out; re-freeze to absolute once Paper is readable)
-- [ ] Authentication • Mobile 390×844
-- [ ] Authentication Cloud • Desktop 1440×900
-- [ ] Authentication Cloud • Mobile 390×844
+- [x] Authentication • Mobile 390×844
+- [x] Authentication Cloud • Desktop 1440×900
+- [x] Authentication Cloud • Mobile 390×844
 
 ### Websites (427 nodes)
 
@@ -109,7 +117,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked / needs d
 - [ ] ~90 SVG icons → editable vectors (paths), right size and paint
 - [ ] Opacity, z-order, clipping on mobile status bars / overlays
 - [ ] Auto-layout intent (gap, padding, alignment) where it maps cleanly
-- [ ] Buttons, pills, tabs, nav rows, table rows as components + instances
+- [~] Buttons, pills, tabs, nav rows, table rows as components + instances — Brand, Tab set (State=Active/Inactive), Input, Button done from the Authentication screen; list/table rows wait for their screens
 - [ ] Selection states (active tab, nav row, toggles) as variants
 
 ## 5. Verification

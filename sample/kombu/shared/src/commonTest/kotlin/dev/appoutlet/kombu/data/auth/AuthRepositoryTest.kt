@@ -1,8 +1,16 @@
 package dev.appoutlet.kombu.data.auth
 
+import dev.appoutlet.kombu.data.auth.model.AuthSession
+import dev.appoutlet.kombu.data.auth.model.AuthType
 import dev.appoutlet.umami.api.BaseUrl
 import dev.appoutlet.umami.api.UmamiApi
 import dev.appoutlet.umami.util.logger.UmamiLogger
+import dev.mokkery.answering.returns
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode.Companion.exactly
+import dev.mokkery.verifySuspend
 import io.kotest.matchers.shouldBe
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -17,10 +25,13 @@ import kotlin.test.assertFailsWith
 
 class AuthRepositoryTest {
 
-    private val repository = AuthRepository()
+    private val authSessionStore = mock<AuthSessionStore>()
+    private val repository = AuthRepository(authSessionStore)
 
     @Test
-    fun `should authenticate a cloud api key`() = runTest {
+    fun `should authenticate and persist a cloud api key`() = runTest {
+        everySuspend { authSessionStore.save(any()) } returns Unit
+
         val apiKey = "test-api-key"
         val api = umamiApi(
             engine = MockEngine { request ->
@@ -34,43 +45,57 @@ class AuthRepositoryTest {
 
         session.token shouldBe "unused-token"
         session.user.username shouldBe "testuser"
+        verifySuspend(exactly(1)) {
+            authSessionStore.save(AuthSession(AuthType.CLOUD, session, instanceUrl = null))
+        }
     }
 
     @Test
-    fun `should fail to authenticate an invalid cloud api key`() = runTest {
+    fun `should not persist anything when cloud authentication fails`() = runTest {
         val api = umamiApi(engine = MockEngine { unauthorized() })
 
         assertFailsWith<ClientRequestException> {
             repository.signInToCloud(api, "invalid-api-key")
         }
+
+        verifySuspend(exactly(0)) { authSessionStore.save(any()) }
     }
 
     @Test
-    fun `should authenticate with self hosted credentials`() = runTest {
+    fun `should authenticate and persist self hosted credentials`() = runTest {
+        everySuspend { authSessionStore.save(any()) } returns Unit
+
+        val instanceUrl = "https://analytics.example.com"
         val api = umamiApi(
             engine = MockEngine { request ->
                 request.url.encodedPath shouldBe "/api/auth/login"
                 respondOk()
             },
-            baseUrl = BaseUrl.SelfHosted("https://analytics.example.com"),
+            baseUrl = BaseUrl.SelfHosted(instanceUrl),
         )
 
-        val session = repository.signInToSelfHosted(api, "you@example.com", "secret")
+        val session = repository.signInToSelfHosted(api, instanceUrl, "you@example.com", "secret")
 
         session.token shouldBe "unused-token"
         session.user.username shouldBe "testuser"
+        verifySuspend(exactly(1)) {
+            authSessionStore.save(AuthSession(AuthType.SELF_HOSTED, session, instanceUrl))
+        }
     }
 
     @Test
-    fun `should fail to authenticate with invalid self hosted credentials`() = runTest {
+    fun `should not persist anything when self hosted authentication fails`() = runTest {
+        val instanceUrl = "https://analytics.example.com"
         val api = umamiApi(
             engine = MockEngine { unauthorized() },
-            baseUrl = BaseUrl.SelfHosted("https://analytics.example.com"),
+            baseUrl = BaseUrl.SelfHosted(instanceUrl),
         )
 
         assertFailsWith<ClientRequestException> {
-            repository.signInToSelfHosted(api, "you@example.com", "wrong-password")
+            repository.signInToSelfHosted(api, instanceUrl, "you@example.com", "wrong-password")
         }
+
+        verifySuspend(exactly(0)) { authSessionStore.save(any()) }
     }
 
     private fun umamiApi(engine: MockEngine, baseUrl: BaseUrl = BaseUrl.Cloud) = UmamiApi {

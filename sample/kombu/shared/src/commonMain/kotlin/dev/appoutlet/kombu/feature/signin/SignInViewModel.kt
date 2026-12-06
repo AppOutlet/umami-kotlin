@@ -66,7 +66,7 @@ internal class SignInViewModel(
 
         val api = umamiRepository.createSelfHostedUmamiApi(event.url)
         try {
-            authRepository.signInToSelfHosted(api, event.username, event.password)
+            authRepository.signInToSelfHosted(api, event.url, event.username, event.password)
             reduce { SignInState.Idle }
             postSideEffect(SignInSideEffect.GoToMain)
         } catch (exception: CancellationException) {

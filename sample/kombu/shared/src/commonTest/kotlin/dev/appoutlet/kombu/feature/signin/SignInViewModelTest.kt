@@ -62,7 +62,7 @@ internal class SignInViewModelTest : ViewModelTest<SignInViewModel, SignInState,
     fun `should go to main on a successful self hosted sign in`() {
         every { umamiRepository.createSelfHostedUmamiApi("https://analytics.example.com") } returns api
         everySuspend {
-            authRepository.signInToSelfHosted(api, "you@example.com", "secret")
+            authRepository.signInToSelfHosted(api, "https://analytics.example.com", "you@example.com", "secret")
         } returns session
 
         assert {
@@ -78,7 +78,12 @@ internal class SignInViewModelTest : ViewModelTest<SignInViewModel, SignInState,
             expectInternalState(SignInState.Idle)
             expectSideEffect(SignInSideEffect.GoToMain)
             verifySuspend(exactly(1)) {
-                authRepository.signInToSelfHosted(api, "you@example.com", "secret")
+                authRepository.signInToSelfHosted(
+                    api,
+                    "https://analytics.example.com",
+                    "you@example.com",
+                    "secret",
+                )
             }
         }
     }
@@ -102,7 +107,7 @@ internal class SignInViewModelTest : ViewModelTest<SignInViewModel, SignInState,
     fun `should surface a generic error when sign in fails`() {
         every { umamiRepository.createSelfHostedUmamiApi("https://analytics.example.com") } returns api
         everySuspend {
-            authRepository.signInToSelfHosted(api, "you@example.com", "secret")
+            authRepository.signInToSelfHosted(api, "https://analytics.example.com", "you@example.com", "secret")
         } calls {
             throw IllegalStateException("boom")
         }

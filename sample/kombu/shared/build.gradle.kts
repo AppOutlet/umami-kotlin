@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
+    alias(libs.plugins.allopen)
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.library)
     alias(libs.plugins.buildKonfig)
@@ -10,6 +11,7 @@ plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.serialization)
     alias(libs.plugins.koin.compiler)
+    alias(libs.plugins.mokkery)
     alias(libs.plugins.detekt)
 }
 
@@ -57,6 +59,7 @@ kotlin {
         }
 
         commonMain.dependencies {
+            implementation(projects.umamiApi)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
@@ -70,9 +73,14 @@ kotlin {
             implementation(libs.navigation3.ui)
             implementation(libs.window.core)
             implementation(libs.lucide)
+            implementation(libs.ksafe)
             implementation(libs.koin.annotations)
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
+            implementation(libs.orbit.compose)
+            implementation(libs.orbit.core)
+            implementation(libs.orbit.viewmodel)
         }
 
         commonTest.dependencies {
@@ -80,10 +88,13 @@ kotlin {
             implementation(libs.coroutines.test)
             implementation(libs.kotest.assertions)
             implementation(libs.kotlin.test)
+            implementation(libs.ktor.client.mock)
+            implementation(libs.orbit.test)
         }
 
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)
+            implementation(libs.coroutines.swing)
         }
 
         webMain.dependencies {
@@ -127,4 +138,12 @@ buildkonfig {
     defaultConfigs("release") {
         buildConfigField(FieldSpec.Type.BOOLEAN, "isDebug", "false")
     }
+}
+
+allOpen {
+    annotations("dev.appoutlet.kombu.core.allopen.Open")
+}
+
+mokkery {
+    stubs.allowConcreteClassInstantiation.set(true)
 }

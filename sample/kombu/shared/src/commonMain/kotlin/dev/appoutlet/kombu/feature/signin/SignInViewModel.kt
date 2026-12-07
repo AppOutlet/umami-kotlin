@@ -2,7 +2,6 @@ package dev.appoutlet.kombu.feature.signin
 
 import androidx.lifecycle.ViewModel
 import dev.appoutlet.kombu.data.auth.AuthRepository
-import dev.appoutlet.kombu.data.umami.UmamiRepository
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.util.network.UnresolvedAddressException
 import kotlinx.coroutines.CancellationException
@@ -24,14 +23,19 @@ import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_error_host
  */
 @KoinViewModel
 internal class SignInViewModel(
-    private val authRepository: AuthRepository,
-    private val umamiRepository: UmamiRepository,
+    private val signInOrchestrator: SignInOrchestrator
 ) : ViewModel(),
     OrbitContainerHost<SignInState, SignInState, SignInSideEffect> {
 
     override val container = orbitContainer<SignInState, SignInSideEffect>(
-        initialState = SignInState.Idle,
-    ) { }
+        initialState = SignInState.Loading,
+    ) {
+        if (signInOrchestrator.getCurrentSession() != null) {
+            postSideEffect(SignInSideEffect.GoToMain)
+        } else {
+            reduce { SignInState.Idle }
+        }
+    }
 
     fun onEvent(event: SignInEvent) {
         when (event) {
@@ -42,11 +46,9 @@ internal class SignInViewModel(
 
     @Suppress("TooGenericExceptionCaught")
     private fun onSignInCloud(apiKey: String) = intent {
-        reduce { SignInState.Submitting }
-
-        val api = umamiRepository.createCloudUmamiApi()
         try {
-            authRepository.signInToCloud(api, apiKey)
+            reduce { SignInState.Submitting }
+            signInOrchestrator.signInToCloud(apiKey)
             reduce { SignInState.Idle }
             postSideEffect(SignInSideEffect.GoToMain)
         } catch (exception: CancellationException) {
@@ -62,11 +64,9 @@ internal class SignInViewModel(
 
     @Suppress("TooGenericExceptionCaught")
     private fun onSignInSelfHosted(event: SignInEvent.SignInSelfHostedEvent) = intent {
-        reduce { SignInState.Submitting }
-
-        val api = umamiRepository.createSelfHostedUmamiApi(event.url)
         try {
-            authRepository.signInToSelfHosted(api, event.url, event.username, event.password)
+            reduce { SignInState.Submitting }
+            signInOrchestrator.signInToSelfHosted(event.url, event.username, event.password)
             reduce { SignInState.Idle }
             postSideEffect(SignInSideEffect.GoToMain)
         } catch (exception: CancellationException) {

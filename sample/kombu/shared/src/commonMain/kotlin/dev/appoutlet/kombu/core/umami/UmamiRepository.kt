@@ -1,8 +1,9 @@
-package dev.appoutlet.kombu.data.umami
+package dev.appoutlet.kombu.core.umami
 
 import dev.appoutlet.kombu.core.allopen.Open
 import dev.appoutlet.umami.api.BaseUrl
 import dev.appoutlet.umami.api.UmamiApi
+import dev.appoutlet.umami.api.UmamiApiConfig
 import org.koin.core.annotation.Single
 
 /**
@@ -14,11 +15,16 @@ import org.koin.core.annotation.Single
 @Open
 @Single
 internal class UmamiRepository {
-    fun createCloudUmamiApi(): UmamiApi = UmamiApi {
+    fun createCloudUmamiApi(umamiApiConfig: UmamiApiConfig.() -> Unit = {}): UmamiApi = UmamiApi {
         baseUrl = BaseUrl.Cloud
+        umamiApiConfig()
     }
 
-    fun createSelfHostedUmamiApi(baseUrl: String): UmamiApi = UmamiApi {
+    fun createSelfHostedUmamiApi(
+        baseUrl: String,
+        umamiApiConfig: UmamiApiConfig.() -> Unit = {},
+    ): UmamiApi = UmamiApi {
         this.baseUrl = BaseUrl.SelfHosted(baseUrl)
+        umamiApiConfig()
     }
 }

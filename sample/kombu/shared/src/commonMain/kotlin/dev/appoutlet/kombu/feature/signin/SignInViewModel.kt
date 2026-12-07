@@ -22,9 +22,8 @@ import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_error_host
  * through [AuthRepository].
  */
 @KoinViewModel
-internal class SignInViewModel(
-    private val signInOrchestrator: SignInOrchestrator
-) : ViewModel(),
+internal class SignInViewModel(private val signInOrchestrator: SignInOrchestrator) :
+    ViewModel(),
     OrbitContainerHost<SignInState, SignInState, SignInSideEffect> {
 
     override val container = orbitContainer<SignInState, SignInSideEffect>(

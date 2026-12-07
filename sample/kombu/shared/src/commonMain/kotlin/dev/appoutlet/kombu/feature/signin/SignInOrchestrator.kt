@@ -44,11 +44,9 @@ internal class SignInOrchestrator(
         }
     }
 
-    private fun createAuthenticatedApi(authSession: AuthSession): UmamiApi? {
-        return when(authSession.authType) {
-            AuthType.CLOUD -> umamiRepository.createCloudUmamiApi()
-            AuthType.SELF_HOSTED -> createAuthenticatedSelfHostedApi(authSession)
-        }
+    private fun createAuthenticatedApi(authSession: AuthSession): UmamiApi? = when (authSession.authType) {
+        AuthType.CLOUD -> umamiRepository.createCloudUmamiApi()
+        AuthType.SELF_HOSTED -> createAuthenticatedSelfHostedApi(authSession)
     }
 
     private fun createAuthenticatedSelfHostedApi(authSession: AuthSession): UmamiApi? {

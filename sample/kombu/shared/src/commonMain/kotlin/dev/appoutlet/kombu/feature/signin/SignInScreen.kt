@@ -90,7 +90,7 @@ private fun SignInContent(state: SignInState, onEvent: (SignInEvent) -> Unit, sh
         }
 
         Column(Modifier.widthIn(min = SignInFormPanelMinWidth, max = signInFormMaxWidth)) {
-            AnimatedContent(targetState = state  is SignInState.Loading) { isLoading ->
+            AnimatedContent(targetState = state is SignInState.Loading) { isLoading ->
                 if (isLoading) {
                     SignInLoading(modifier = Modifier.fillMaxSize())
                 } else {

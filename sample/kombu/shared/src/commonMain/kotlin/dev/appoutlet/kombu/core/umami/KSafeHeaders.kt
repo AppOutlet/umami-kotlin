@@ -34,14 +34,12 @@ class KSafeHeaders(private val kSafe: KSafe) : SuspendMutableMap<String, String>
     override suspend fun values(): Collection<String> =
         keys().mapNotNull { kSafe.get<String?>(key = it, defaultValue = null) }
 
-    override suspend fun entries(): Set<Map.Entry<String, String>> =
-        keys()
-            .mapNotNull { key -> kSafe.get<String?>(key = key, defaultValue = null)?.let { key to it } }
-            .toMap()
-            .entries
+    override suspend fun entries(): Set<Map.Entry<String, String>> = keys()
+        .mapNotNull { key -> kSafe.get<String?>(key = key, defaultValue = null)?.let { key to it } }
+        .toMap()
+        .entries
 
-    override suspend fun containsKey(key: String): Boolean =
-        kSafe.get<String?>(key = key, defaultValue = null) != null
+    override suspend fun containsKey(key: String): Boolean = kSafe.get<String?>(key = key, defaultValue = null) != null
 
     override suspend fun get(key: String): String? = kSafe.get<String?>(key = key, defaultValue = null)
 

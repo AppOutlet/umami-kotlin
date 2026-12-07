@@ -2,35 +2,19 @@ package dev.appoutlet.umami.api
 
 import dev.appoutlet.umami.domain.Link
 import dev.appoutlet.umami.domain.SearchResponse
+import dev.appoutlet.umami.domain.fixture
 import dev.appoutlet.umami.testing.getUmamiApiInstance
 import dev.appoutlet.umami.testing.respond
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
-import kotlin.time.Instant
 
 class LinksTest {
 
     @Test
     fun `getLinks returns search response`() = runTest {
-        val mockLink = Link(
-            id = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-            name = "umami",
-            url = "https://www.umami.is",
-            slug = "xxxxxxxx",
-            userId = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-            teamId = null,
-            createdAt = Instant.parse("2025-10-27T18:49:39.383Z"),
-            updatedAt = Instant.parse("2025-10-27T18:49:39.383Z"),
-            deletedAt = null,
-        )
-        val mockResponse = SearchResponse(
-            data = listOf(mockLink),
-            count = 1,
-            page = 1,
-            pageSize = 10,
-        )
+        val mockResponse = SearchResponse.fixture(data = listOf(Link.fixture()))
 
         val api = getUmamiApiInstance(
             "/api/links" to { request ->
@@ -45,12 +29,7 @@ class LinksTest {
 
     @Test
     fun `getLinks passes parameters correctly`() = runTest {
-        val mockResponse = SearchResponse<Link>(
-            data = emptyList(),
-            count = 0,
-            page = 2,
-            pageSize = 20,
-        )
+        val mockResponse = SearchResponse.fixture<Link>()
 
         val api = getUmamiApiInstance(
             "/api/links" to { request ->
@@ -68,17 +47,7 @@ class LinksTest {
     @Test
     fun `getLink returns link`() = runTest {
         val linkId = "link-id"
-        val mockLink = Link(
-            id = linkId,
-            name = "umami",
-            url = "https://www.umami.is",
-            slug = "xxxxxxxx",
-            userId = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-            teamId = null,
-            createdAt = Instant.parse("2025-10-27T18:49:39.383Z"),
-            updatedAt = Instant.parse("2025-10-27T18:49:39.383Z"),
-            deletedAt = null,
-        )
+        val mockLink = Link.fixture(id = linkId)
 
         val api = getUmamiApiInstance(
             "/api/links/$linkId" to { request ->
@@ -94,17 +63,7 @@ class LinksTest {
     @Test
     fun `updateLink updates link`() = runTest {
         val linkId = "link-id"
-        val mockLink = Link(
-            id = linkId,
-            name = "umami-updated",
-            url = "https://www.umami.is/updated",
-            slug = "updated-slug",
-            userId = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-            teamId = null,
-            createdAt = Instant.parse("2025-10-27T18:49:39.383Z"),
-            updatedAt = Instant.parse("2025-10-27T18:49:39.383Z"),
-            deletedAt = null,
-        )
+        val mockLink = Link.fixture(id = linkId)
 
         val api = getUmamiApiInstance(
             "/api/links/$linkId" to { request ->
@@ -115,26 +74,16 @@ class LinksTest {
 
         val response = api.links().updateLink(
             linkId = linkId,
-            name = "umami-updated",
-            url = "https://www.umami.is/updated",
-            slug = "updated-slug",
+            name = mockLink.name,
+            url = mockLink.url,
+            slug = mockLink.slug,
         )
         response shouldBe mockLink
     }
 
     @Test
     fun `createLink creates link`() = runTest {
-        val mockLink = Link(
-            id = "new-link-id",
-            name = "umami-new",
-            url = "https://www.umami.is/new",
-            slug = "new-slug",
-            userId = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-            teamId = null,
-            createdAt = Instant.parse("2025-10-27T18:49:39.383Z"),
-            updatedAt = Instant.parse("2025-10-27T18:49:39.383Z"),
-            deletedAt = null,
-        )
+        val mockLink = Link.fixture()
 
         val api = getUmamiApiInstance(
             "/api/links" to { request ->
@@ -144,9 +93,9 @@ class LinksTest {
         )
 
         val response = api.links().createLink(
-            name = "umami-new",
-            url = "https://www.umami.is/new",
-            slug = "new-slug",
+            name = mockLink.name,
+            url = mockLink.url,
+            slug = mockLink.slug,
         )
         response shouldBe mockLink
     }

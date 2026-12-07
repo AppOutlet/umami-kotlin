@@ -75,6 +75,8 @@ kotlin {
             implementation(libs.window.core)
             implementation(libs.lucide)
             implementation(libs.ksafe)
+            implementation(libs.kermit)
+            implementation(libs.kermit.koin)
             implementation(libs.koin.annotations)
             implementation(libs.koin.core)
             implementation(libs.koin.compose)

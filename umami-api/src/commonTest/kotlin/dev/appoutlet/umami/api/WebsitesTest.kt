@@ -2,37 +2,19 @@ package dev.appoutlet.umami.api
 
 import dev.appoutlet.umami.domain.SearchResponse
 import dev.appoutlet.umami.domain.Website
+import dev.appoutlet.umami.domain.fixture
 import dev.appoutlet.umami.testing.getUmamiApiInstance
 import dev.appoutlet.umami.testing.respond
 import io.kotest.matchers.shouldBe
 import io.ktor.http.content.TextContent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
-import kotlin.time.Instant
 
 class WebsitesTest {
 
     @Test
     fun `getWebsites returns search response`() = runTest {
-        val mockWebsite = Website(
-            id = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-            name = "umami",
-            domain = "umami.is",
-            shareId = null,
-            resetAt = null,
-            userId = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-            teamId = null,
-            createdBy = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-            createdAt = Instant.parse("2025-10-27T18:49:39.383Z"),
-            updatedAt = null,
-            deletedAt = null,
-        )
-        val mockResponse = SearchResponse(
-            data = listOf(mockWebsite),
-            count = 1,
-            page = 1,
-            pageSize = 10,
-        )
+        val mockResponse = SearchResponse.fixture(data = listOf(Website.fixture()))
 
         val api = getUmamiApiInstance(
             "/api/websites" to { request ->
@@ -47,12 +29,7 @@ class WebsitesTest {
 
     @Test
     fun `getWebsites passes parameters correctly`() = runTest {
-        val mockResponse = SearchResponse<Website>(
-            data = emptyList(),
-            count = 0,
-            page = 2,
-            pageSize = 20,
-        )
+        val mockResponse = SearchResponse.fixture<Website>()
 
         val api = getUmamiApiInstance(
             "/api/websites" to { request ->
@@ -71,19 +48,7 @@ class WebsitesTest {
     @Test
     fun `getWebsite returns website`() = runTest {
         val websiteId = "website-id"
-        val mockWebsite = Website(
-            id = websiteId,
-            name = "umami",
-            domain = "umami.is",
-            shareId = null,
-            resetAt = null,
-            userId = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-            teamId = null,
-            createdBy = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-            createdAt = Instant.parse("2025-10-27T18:49:39.383Z"),
-            updatedAt = null,
-            deletedAt = null,
-        )
+        val mockWebsite = Website.fixture(id = websiteId)
 
         val api = getUmamiApiInstance(
             "/api/websites/$websiteId" to { request ->
@@ -98,19 +63,7 @@ class WebsitesTest {
 
     @Test
     fun `createWebsite creates website`() = runTest {
-        val mockWebsite = Website(
-            id = "new-website-id",
-            name = "umami-new",
-            domain = "new.api.is",
-            shareId = null,
-            resetAt = null,
-            userId = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-            teamId = null,
-            createdBy = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-            createdAt = Instant.parse("2025-10-27T18:49:39.383Z"),
-            updatedAt = null,
-            deletedAt = null,
-        )
+        val mockWebsite = Website.fixture()
 
         val api = getUmamiApiInstance(
             "/api/websites" to { request ->
@@ -131,19 +84,7 @@ class WebsitesTest {
     @Test
     fun `updateWebsite updates website`() = runTest {
         val websiteId = "website-id"
-        val mockWebsite = Website(
-            id = websiteId,
-            name = "umami-updated",
-            domain = "updated.api.is",
-            shareId = "updated-share-id",
-            resetAt = null,
-            userId = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-            teamId = null,
-            createdBy = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-            createdAt = Instant.parse("2025-10-27T18:49:39.383Z"),
-            updatedAt = null,
-            deletedAt = null,
-        )
+        val mockWebsite = Website.fixture(id = websiteId, shareId = "updated-share-id")
 
         val api = getUmamiApiInstance(
             "/api/websites/$websiteId" to { request ->

@@ -1,5 +1,6 @@
 package dev.appoutlet.kombu.feature.signin
 
+import dev.appoutlet.kombu.core.logging.logger
 import dev.appoutlet.kombu.core.umami.UmamiRepository
 import dev.appoutlet.kombu.data.auth.AuthRepository
 import dev.appoutlet.kombu.data.auth.model.AuthSession
@@ -15,6 +16,8 @@ internal class SignInOrchestrator(
     private val authRepository: AuthRepository,
     private val umamiRepository: UmamiRepository,
 ) {
+    private val log by logger()
+
     suspend fun getCurrentSession(): Session? {
         val authSession = authRepository.getCurrentAuthSession() ?: return null
         return verifyStoredSession(authSession)
@@ -30,6 +33,7 @@ internal class SignInOrchestrator(
 
         return try {
             val user = authRepository.verify(api)
+            log.i { "User authenticated ${user.username}" }
             authSession.session
         } catch (exception: ClientRequestException) {
             if (exception.response.status == HttpStatusCode.Unauthorized) {

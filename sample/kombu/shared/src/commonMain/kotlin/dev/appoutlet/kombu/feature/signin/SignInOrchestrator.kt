@@ -1,16 +1,13 @@
 package dev.appoutlet.kombu.feature.signin
 
+import dev.appoutlet.kombu.core.umami.UmamiRepository
 import dev.appoutlet.kombu.data.auth.AuthRepository
 import dev.appoutlet.kombu.data.auth.model.AuthSession
 import dev.appoutlet.kombu.data.auth.model.AuthType
-import dev.appoutlet.kombu.core.umami.UmamiRepository
 import dev.appoutlet.umami.api.UmamiApi
-import dev.appoutlet.umami.api.auth
 import dev.appoutlet.umami.domain.Session
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.headers
-import io.ktor.http.headersOf
 import org.koin.core.annotation.Factory
 
 @Factory
@@ -32,7 +29,7 @@ internal class SignInOrchestrator(
         }
 
         return try {
-            authRepository.verify(api)
+            val user = authRepository.verify(api)
             authSession.session
         } catch (exception: ClientRequestException) {
             if (exception.response.status == HttpStatusCode.Unauthorized) {
@@ -45,27 +42,14 @@ internal class SignInOrchestrator(
 
     private fun createAuthenticatedApi(authSession: AuthSession): UmamiApi? {
         return when(authSession.authType) {
-            AuthType.CLOUD -> createAuthenticatedCloudApi(authSession)
+            AuthType.CLOUD -> umamiRepository.createCloudUmamiApi()
             AuthType.SELF_HOSTED -> createAuthenticatedSelfHostedApi(authSession)
         }
     }
 
     private fun createAuthenticatedSelfHostedApi(authSession: AuthSession): UmamiApi? {
         val baseUrl = authSession.instanceUrl ?: return null
-        return umamiRepository.createSelfHostedUmamiApi(baseUrl = baseUrl) {
-            headers {
-                headersOf("Authorization", "Bearer ${authSession.session.token}")
-            }
-        }
-    }
-
-    private fun createAuthenticatedCloudApi(authSession: AuthSession): UmamiApi? {
-        val apiKey = authSession.apiKey ?: return null
-        return umamiRepository.createCloudUmamiApi {
-            headers {
-                headersOf("Authorization", "Bearer $apiKey")
-            }
-        }
+        return umamiRepository.createSelfHostedUmamiApi(baseUrl = baseUrl)
     }
 
     suspend fun signInToCloud(apiKey: String) {

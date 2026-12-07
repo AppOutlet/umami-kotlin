@@ -14,9 +14,10 @@ import org.koin.core.annotation.Single
  */
 @Open
 @Single
-internal class UmamiRepository {
+internal class UmamiRepository(private val kSafeHeaders: KSafeHeaders) {
     fun createCloudUmamiApi(umamiApiConfig: UmamiApiConfig.() -> Unit = {}): UmamiApi = UmamiApi {
         baseUrl = BaseUrl.Cloud
+        headers = kSafeHeaders
         umamiApiConfig()
     }
 
@@ -25,6 +26,7 @@ internal class UmamiRepository {
         umamiApiConfig: UmamiApiConfig.() -> Unit = {},
     ): UmamiApi = UmamiApi {
         this.baseUrl = BaseUrl.SelfHosted(baseUrl)
+        headers = kSafeHeaders
         umamiApiConfig()
     }
 }

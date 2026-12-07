@@ -5,10 +5,11 @@ import dev.appoutlet.kombu.core.umami.UmamiRepository
 import dev.appoutlet.kombu.data.auth.AuthRepository
 import dev.appoutlet.kombu.data.auth.model.AuthSession
 import dev.appoutlet.kombu.data.auth.model.AuthType
+import dev.appoutlet.kombu.data.auth.model.fixture
 import dev.appoutlet.umami.api.UmamiApi
 import dev.appoutlet.umami.api.auth
 import dev.appoutlet.umami.domain.Session
-import dev.appoutlet.umami.domain.User
+import dev.appoutlet.umami.domain.fixture
 import dev.appoutlet.umami.util.logger.UmamiLogger
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
@@ -31,10 +32,7 @@ import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_error_generi
 import umami_kotlin.sample.kombu.shared.generated.resources.sign_in_error_host
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
-import kotlin.time.ExperimentalTime
-import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class)
 internal class SignInViewModelTest : ViewModelTest<SignInViewModel, SignInState, SignInSideEffect>() {
     private val authRepository = mock<AuthRepository>()
     private val umamiRepository = mock<UmamiRepository>()
@@ -43,15 +41,7 @@ internal class SignInViewModelTest : ViewModelTest<SignInViewModel, SignInState,
         httpClientEngine = MockEngine { respond("") }
         logger = NoOpLogger
     }
-    private val session = Session(
-        token = "test-token",
-        user = User(
-            id = "user-id",
-            username = "testuser",
-            role = "admin",
-            createdAt = Instant.parse("2023-01-01T00:00:00Z"),
-        ),
-    )
+    private val session = Session.fixture()
 
     override fun createViewModel() = SignInViewModel(signInOrchestrator).also {
         everySuspend { authRepository.getCurrentAuthSession() } returns null
@@ -64,7 +54,10 @@ internal class SignInViewModelTest : ViewModelTest<SignInViewModel, SignInState,
 
     @Test
     fun `should go to main when a stored session is restored`() {
-        everySuspend { authRepository.getCurrentAuthSession() } returns AuthSession(AuthType.CLOUD, session)
+        everySuspend { authRepository.getCurrentAuthSession() } returns AuthSession.fixture(
+            authType = AuthType.CLOUD,
+            session = session,
+        )
         every { umamiRepository.createCloudUmamiApi(any()) } returns api
         everySuspend { authRepository.verify(api) } returns session.user
 

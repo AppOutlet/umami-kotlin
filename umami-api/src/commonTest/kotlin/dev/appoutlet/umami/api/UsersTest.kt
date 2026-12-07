@@ -4,6 +4,7 @@ import dev.appoutlet.umami.domain.SearchResponse
 import dev.appoutlet.umami.domain.Team
 import dev.appoutlet.umami.domain.User
 import dev.appoutlet.umami.domain.Website
+import dev.appoutlet.umami.domain.fixture
 import dev.appoutlet.umami.testing.body
 import dev.appoutlet.umami.testing.getUmamiApiInstance
 import dev.appoutlet.umami.testing.respond
@@ -11,17 +12,11 @@ import io.kotest.matchers.shouldBe
 import io.ktor.client.engine.mock.respondOk
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
-import kotlin.time.Instant
 
 class UsersTest {
     @Test
     fun `create should return the created user`() = runTest {
-        val expectedResponse = User(
-            id = "user-123",
-            username = "testuser",
-            role = "user",
-            createdAt = Instant.parse("2022-01-01T00:00:00Z"),
-        )
+        val expectedResponse = User.fixture()
 
         val api = getUmamiApiInstance(
             "/api/users" to {
@@ -39,12 +34,7 @@ class UsersTest {
 
     @Test
     fun `get should return a user`() = runTest {
-        val expectedResponse = User(
-            id = "user-123",
-            username = "testuser",
-            role = "user",
-            createdAt = Instant.parse("2022-01-01T00:00:00Z"),
-        )
+        val expectedResponse = User.fixture()
 
         val api = getUmamiApiInstance(
             "/api/users/user-123" to {
@@ -58,12 +48,7 @@ class UsersTest {
 
     @Test
     fun `update should return the updated user`() = runTest {
-        val expectedResponse = User(
-            id = "user-123",
-            username = "updateduser",
-            role = "admin",
-            createdAt = Instant.parse("2022-01-01T00:00:00Z"),
-        )
+        val expectedResponse = User.fixture(username = "updateduser", role = "admin")
 
         val api = getUmamiApiInstance(
             "/api/users/user-123" to {
@@ -95,22 +80,7 @@ class UsersTest {
 
     @Test
     fun `getWebsites should return a list of websites`() = runTest {
-        val expectedResponse = SearchResponse(
-            data = listOf(
-                Website(
-                    id = "website-123",
-                    name = "Test Website",
-                    domain = "test.com",
-                    shareId = null,
-                    createdAt = Instant.parse("2022-01-01T00:00:00Z"),
-                    userId = "user-123",
-                    createdBy = "user-123",
-                ),
-            ),
-            count = 1,
-            page = 1,
-            pageSize = 10,
-        )
+        val expectedResponse = SearchResponse.fixture(data = listOf(Website.fixture()))
 
         val api = getUmamiApiInstance(
             "/api/users/user-123/websites" to {
@@ -134,19 +104,7 @@ class UsersTest {
 
     @Test
     fun `getTeams should return a list of teams`() = runTest {
-        val expectedResponse = SearchResponse(
-            data = listOf(
-                Team(
-                    id = "team-123",
-                    name = "Test Team",
-                    accessCode = "code",
-                    createdAt = Instant.parse("2022-01-01T00:00:00Z"),
-                ),
-            ),
-            count = 1,
-            page = 1,
-            pageSize = 10,
-        )
+        val expectedResponse = SearchResponse.fixture(data = listOf(Team.fixture()))
 
         val api = getUmamiApiInstance(
             "/api/users/user-123/teams" to {

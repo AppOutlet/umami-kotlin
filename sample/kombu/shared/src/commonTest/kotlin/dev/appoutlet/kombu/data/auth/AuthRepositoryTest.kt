@@ -3,6 +3,7 @@ package dev.appoutlet.kombu.data.auth
 import dev.appoutlet.kombu.core.umami.AuthSessionStore
 import dev.appoutlet.kombu.data.auth.model.AuthSession
 import dev.appoutlet.kombu.data.auth.model.AuthType
+import dev.appoutlet.kombu.data.auth.model.fixture
 import dev.appoutlet.umami.api.BaseUrl
 import dev.appoutlet.umami.api.UmamiApi
 import dev.appoutlet.umami.util.logger.UmamiLogger
@@ -43,7 +44,14 @@ class AuthRepositoryTest {
 
         session.user.username shouldBe "testuser"
         verifySuspend(exactly(1)) {
-            authSessionStore.save(AuthSession(AuthType.CLOUD, session, instanceUrl = null, apiKey = apiKey))
+            authSessionStore.save(
+                AuthSession.fixture(
+                    authType = AuthType.CLOUD,
+                    session = session,
+                    instanceUrl = null,
+                    apiKey = apiKey,
+                ),
+            )
         }
     }
 
@@ -63,7 +71,14 @@ class AuthRepositoryTest {
 
         session.user.username shouldBe "testuser"
         verifySuspend(exactly(1)) {
-            authSessionStore.save(AuthSession(AuthType.SELF_HOSTED, session, instanceUrl, apiKey = null))
+            authSessionStore.save(
+                AuthSession.fixture(
+                    authType = AuthType.SELF_HOSTED,
+                    session = session,
+                    instanceUrl = instanceUrl,
+                    apiKey = null,
+                ),
+            )
         }
     }
 

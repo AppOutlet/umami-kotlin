@@ -17,12 +17,7 @@ class ShareTest {
     @Test
     fun `getWebsiteShares returns search response`() = runTest {
         val websiteId = "website-id"
-        val mockResponse = SearchResponse(
-            data = listOf(SharePage.fixture()),
-            count = 1,
-            page = 1,
-            pageSize = 10,
-        )
+        val mockResponse = SearchResponse.fixture(data = listOf(SharePage.fixture()))
 
         val api = getUmamiApiInstance(
             "/api/websites/$websiteId/shares" to { request ->
@@ -39,12 +34,7 @@ class ShareTest {
     @Test
     fun `getWebsiteShares passes parameters correctly`() = runTest {
         val websiteId = "website-id"
-        val mockResponse = SearchResponse<SharePage>(
-            data = emptyList(),
-            count = 0,
-            page = 2,
-            pageSize = 20,
-        )
+        val mockResponse = SearchResponse.fixture<SharePage>()
 
         val api = getUmamiApiInstance(
             "/api/websites/$websiteId/shares" to { request ->

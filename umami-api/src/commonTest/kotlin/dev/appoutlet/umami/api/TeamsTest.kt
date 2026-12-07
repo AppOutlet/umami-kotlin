@@ -12,17 +12,11 @@ import io.kotest.matchers.shouldBe
 import io.ktor.client.engine.mock.respondOk
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
-import kotlin.time.Instant
 
 class TeamsTest {
     @Test
     fun `find should return a list of teams`() = runTest {
-        val expectedResponse = SearchResponse(
-            data = listOf(Team.fixture()),
-            count = 1,
-            page = 1,
-            pageSize = 10,
-        )
+        val expectedResponse = SearchResponse.fixture(data = listOf(Team.fixture()))
 
         val api = getUmamiApiInstance(
             "/api/teams" to {
@@ -119,12 +113,7 @@ class TeamsTest {
     fun `getUsers should return a list of team members`() = runTest {
         val teamId = "a1b2c3d4-e5f6-7890-1234-567890abcdef"
 
-        val expectedResponse = SearchResponse(
-            data = listOf(TeamMember.fixture()),
-            count = 1,
-            page = 1,
-            pageSize = 10,
-        )
+        val expectedResponse = SearchResponse.fixture(data = listOf(TeamMember.fixture()))
 
         val api = getUmamiApiInstance(
             "/api/teams/$teamId/users" to {
@@ -225,22 +214,7 @@ class TeamsTest {
     fun `getWebsites should return a list of websites`() = runTest {
         val teamId = "a1b2c3d4-e5f6-7890-1234-567890abcdef"
 
-        val expectedResponse = SearchResponse(
-            data = listOf(
-                Website(
-                    id = "e6e4f1a6-2b4c-4c7a-9f5b-1e2a3b4c5d6e",
-                    name = "Test Website",
-                    domain = "test.com",
-                    shareId = null,
-                    createdAt = Instant.parse("2022-01-01T00:00:00Z"),
-                    userId = "f0e9d8c7-b6a5-4321-fedc-ba9876543210",
-                    createdBy = "f0e9d8c7-b6a5-4321-fedc-ba9876543210",
-                ),
-            ),
-            count = 1,
-            page = 1,
-            pageSize = 10,
-        )
+        val expectedResponse = SearchResponse.fixture(data = listOf(Website.fixture()))
 
         val api = getUmamiApiInstance(
             "/api/teams/$teamId/websites" to {

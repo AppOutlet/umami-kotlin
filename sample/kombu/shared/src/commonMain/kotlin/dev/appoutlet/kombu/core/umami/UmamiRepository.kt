@@ -21,10 +21,9 @@ internal class UmamiRepository(private val kSafeHeaders: KSafeHeaders) {
         umamiApiConfig()
     }
 
-    fun createSelfHostedUmamiApi(baseUrl: String, umamiApiConfig: UmamiApiConfig.() -> Unit = {}): UmamiApi =
-        UmamiApi {
-            this.baseUrl = BaseUrl.SelfHosted(baseUrl)
-            headers = kSafeHeaders
-            umamiApiConfig()
-        }
+    fun createSelfHostedUmamiApi(baseUrl: String, umamiApiConfig: UmamiApiConfig.() -> Unit = {}): UmamiApi = UmamiApi {
+        this.baseUrl = BaseUrl.SelfHosted(baseUrl)
+        headers = kSafeHeaders
+        umamiApiConfig()
+    }
 }

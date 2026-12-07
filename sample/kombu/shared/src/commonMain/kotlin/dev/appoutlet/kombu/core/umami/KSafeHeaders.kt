@@ -1,10 +1,12 @@
 package dev.appoutlet.kombu.core.umami
 
+import dev.appoutlet.kombu.core.allopen.Open
 import dev.appoutlet.umami.util.headers.SuspendMutableMap
 import eu.anifantakis.lib.ksafe.KSafe
 import org.koin.core.annotation.Single
 
 @Suppress("TooManyFunctions")
+@Open
 @Single
 class KSafeHeaders(private val kSafe: KSafe) : SuspendMutableMap<String, String> {
     override suspend fun put(key: String, value: String): String {

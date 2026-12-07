@@ -21,9 +21,19 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class SignInScreenTest {
     @Test
+    fun `should show a loading indicator while checking the session`() = runComposeUiTest {
+        setContent { KombuTheme { SignInScreen(state = SignInState.Loading, onEvent = {}) } }
+
+        onNodeWithTag("SignInLoadingScreen").assertIsDisplayed()
+        onNodeWithTag("SignInInstanceUrl").assertDoesNotExist()
+        onNodeWithTag("SignInSubmit").assertDoesNotExist()
+    }
+
+    @Test
     fun `should render the self hosted sign in form`() = runComposeUiTest {
         setContent { KombuTheme { SignInScreen(state = SignInState.Idle, onEvent = {}) } }
 
+        onNodeWithTag("SignInLoadingScreen").assertDoesNotExist()
         onNodeWithText(getString(Res.string.sign_in_welcome)).assertIsDisplayed()
         onNodeWithTag("SignInInstanceUrl").assertIsDisplayed()
         onNodeWithTag("SignInUsername").assertIsDisplayed()

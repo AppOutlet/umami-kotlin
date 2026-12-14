@@ -4,7 +4,6 @@ import dev.appoutlet.kombu.core.testing.respond
 import dev.appoutlet.umami.api.auth
 import dev.appoutlet.umami.domain.User
 import dev.appoutlet.umami.domain.fixture
-import dev.appoutlet.umami.util.logger.UmamiLogger
 import dev.mokkery.answering.returns
 import dev.mokkery.everySuspend
 import dev.mokkery.mock
@@ -31,7 +30,6 @@ class UmamiRepositoryTest {
                 request.headers["x-umami-api-key"] shouldBe "test-api-key"
                 respond(user)
             }
-            logger = NoOpLogger
         }
 
         api.auth().verify() shouldBe user
@@ -51,7 +49,6 @@ class UmamiRepositoryTest {
                 request.headers[HttpHeaders.Authorization] shouldBe "Bearer test-token"
                 respond(user)
             }
-            logger = NoOpLogger
         }
 
         api.auth().verify() shouldBe user
@@ -67,15 +64,10 @@ class UmamiRepositoryTest {
         val api = repository.createCloudUmamiApi {
             configApplied = true
             httpClientEngine = MockEngine { respond(user) }
-            logger = NoOpLogger
         }
 
         api.auth().verify()
 
         configApplied shouldBe true
-    }
-
-    private object NoOpLogger : UmamiLogger {
-        override fun log(severity: UmamiLogger.Severity, message: String, throwable: Throwable?) = Unit
     }
 }

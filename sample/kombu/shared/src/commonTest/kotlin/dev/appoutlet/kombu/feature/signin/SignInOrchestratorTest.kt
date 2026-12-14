@@ -9,7 +9,6 @@ import dev.appoutlet.kombu.data.auth.model.fixture
 import dev.appoutlet.umami.api.UmamiApi
 import dev.appoutlet.umami.domain.Session
 import dev.appoutlet.umami.domain.fixture
-import dev.appoutlet.umami.util.logger.UmamiLogger
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every

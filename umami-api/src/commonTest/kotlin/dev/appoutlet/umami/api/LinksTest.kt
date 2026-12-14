@@ -29,7 +29,7 @@ class LinksTest {
 
     @Test
     fun `getLinks passes parameters correctly`() = runTest {
-        val mockResponse = SearchResponse.fixture<Link>()
+        val mockResponse = SearchResponse.fixture(data = listOf(Link.fixture()))
 
         val api = getUmamiApiInstance(
             "/api/links" to { request ->

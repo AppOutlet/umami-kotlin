@@ -1,7 +1,7 @@
 package dev.appoutlet.umami.domain
 
 fun <T> SearchResponse.Companion.fixture(
-    data: List<T> = emptyList(),
+    data: List<T>,
     count: Long = data.size.toLong(),
     page: Int = 1,
     pageSize: Int = 10,

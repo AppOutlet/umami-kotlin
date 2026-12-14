@@ -45,7 +45,7 @@ class AdminTest {
 
     @Test
     fun `getUsers passes parameters correctly`() = runTest {
-        val mockResponse = SearchResponse.fixture<User>()
+        val mockResponse = SearchResponse.fixture(data = listOf(User.fixture()))
 
         val api = getUmamiApiInstance(
             "/api/admin/users" to { request ->
@@ -62,7 +62,7 @@ class AdminTest {
 
     @Test
     fun `getWebsites passes parameters correctly`() = runTest {
-        val mockResponse = SearchResponse.fixture<Website>()
+        val mockResponse = SearchResponse.fixture(data = listOf(Website.fixture()))
 
         val api = getUmamiApiInstance(
             "/api/admin/websites" to { request ->

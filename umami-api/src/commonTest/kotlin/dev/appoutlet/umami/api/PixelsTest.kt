@@ -31,7 +31,7 @@ class PixelsTest {
 
     @Test
     fun `getPixels passes parameters correctly`() = runTest {
-        val mockResponse = SearchResponse.fixture<Pixel>()
+        val mockResponse = SearchResponse.fixture(data = listOf(Pixel.fixture()))
 
         val api = getUmamiApiInstance(
             "/api/pixels" to { request ->

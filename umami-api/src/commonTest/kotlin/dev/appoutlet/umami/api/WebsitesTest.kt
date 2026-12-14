@@ -29,7 +29,7 @@ class WebsitesTest {
 
     @Test
     fun `getWebsites passes parameters correctly`() = runTest {
-        val mockResponse = SearchResponse.fixture<Website>()
+        val mockResponse = SearchResponse.fixture(data = listOf(Website.fixture()))
 
         val api = getUmamiApiInstance(
             "/api/websites" to { request ->

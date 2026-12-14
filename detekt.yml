@@ -636,6 +636,7 @@ style:
     active: true
     forbiddenImports:
       - 'co.touchlab.kermit.Logger'
+      - 'dev.mokkery.matcher.any'
     allowedImports: []
   ForbiddenMethodCall:
     active: false

@@ -1,5 +1,6 @@
 package dev.appoutlet.kombu.feature.signin
 
+import dev.appoutlet.kombu.core.allopen.Open
 import dev.appoutlet.kombu.core.logging.logger
 import dev.appoutlet.kombu.core.umami.UmamiRepository
 import dev.appoutlet.kombu.data.auth.AuthRepository
@@ -11,6 +12,7 @@ import io.ktor.client.plugins.ClientRequestException
 import io.ktor.http.HttpStatusCode
 import org.koin.core.annotation.Factory
 
+@Open
 @Factory
 internal class SignInOrchestrator(
     private val authRepository: AuthRepository,

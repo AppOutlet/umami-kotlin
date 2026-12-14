@@ -25,10 +25,12 @@ NEVER manually build domain or entity objects inside tests when the object can b
 4. MUST name test methods with backticks and sentence-style names.
 5. Before writing or updating this kind of test, you MUST read `templates/base-unit-test.md`.
 6. MUST mock collaborators instead of standing up integration infrastructure unless the test is explicitly integration-oriented.
-7. MUST use Mokkery with patterns like `mock<T>()`, `every { ... } returns ...`, and `verifySuspend { ... }` when verification is REQUIRED.
+7. MUST use Mokkery with patterns like `mock<T>()`, `every { ... } returns ...`, and `verifySuspend { ... }` when verification is REQUIRED. MUST NOT explicitly stub mock functions that return `Unit`. When a mock has `Unit`-returning functions, create it with `mode = MockMode.autoUnit` so those functions return `Unit` automatically, for example `private val signInOrchestrator = mock<SignInOrchestrator>(mode = MockMode.autoUnit)`. Call the function directly instead of writing `everySuspend { ... } returns Unit`.
 8. Mokkery CANNOT mock final classes, and Kotlin classes are final by default, so regular classes that tests mock MUST be annotated with `@Open`.
 9. MUST only override fixture defaults when the test case REQUIRES a non-default value. Fixture defaults already represent realistic objects, so restating the same value adds noise and makes tests longer without improving coverage. Read [`references/fixture.md`](./references/fixture.md) for details.
 10. MUST combine test cases that can be verified together in the same test function. For example, when a single production call produces both a header and a list of sections, assert the header and the sections together in one test instead of splitting them into separate tests.
+11. MUST NOT use Mokkery's `any()` matcher (`dev.mokkery.matcher.any`) in mock setups or verifications. A mock MUST describe the specific interaction being tested using the exact expected value or a meaningful matcher, for example `everySuspend { store.save(expectedSession) } returns Unit` or `verifySuspend(exactly(1)) { repository.createSelfHostedUmamiApi(instanceUrl) }`. NEVER use "given any argument, return this" or "given any arguments, verify this" because it hides whether the production code passes the right input. To assert a collaborator was not called, use `verifyNoMoreCalls(...)` instead of matching any argument.
+12. MUST prefix every mock variable name with `mock` to make it explicit that it is a mock, for example `private val mockAuthRepository = mock<AuthRepository>()`. NEVER name a mock without the `mock` prefix.
 
 ## ViewModel Unit Tests
 

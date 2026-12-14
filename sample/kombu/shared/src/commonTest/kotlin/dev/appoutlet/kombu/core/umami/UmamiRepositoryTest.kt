@@ -17,13 +17,13 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 
 class UmamiRepositoryTest {
-    private val kSafeHeaders = mock<KSafeHeaders>()
-    private val repository = UmamiRepository(kSafeHeaders)
+    private val mockKSafeHeaders = mock<KSafeHeaders>()
+    private val repository = UmamiRepository(mockKSafeHeaders)
     private val user = User.fixture()
 
     @Test
     fun `should create a cloud api with the cloud base url and stored headers`() = runTest {
-        everySuspend { kSafeHeaders.entries() } returns mapOf("x-umami-api-key" to "test-api-key").entries
+        everySuspend { mockKSafeHeaders.entries() } returns mapOf("x-umami-api-key" to "test-api-key").entries
 
         val api = repository.createCloudUmamiApi {
             httpClientEngine = MockEngine { request ->
@@ -36,12 +36,12 @@ class UmamiRepositoryTest {
 
         api.auth().verify() shouldBe user
 
-        verifySuspend(exactly(1)) { kSafeHeaders.entries() }
+        verifySuspend(exactly(1)) { mockKSafeHeaders.entries() }
     }
 
     @Test
     fun `should create a self hosted api with the instance url and stored headers`() = runTest {
-        everySuspend { kSafeHeaders.entries() } returns mapOf(
+        everySuspend { mockKSafeHeaders.entries() } returns mapOf(
             HttpHeaders.Authorization to "Bearer test-token",
         ).entries
 
@@ -56,12 +56,12 @@ class UmamiRepositoryTest {
 
         api.auth().verify() shouldBe user
 
-        verifySuspend(exactly(1)) { kSafeHeaders.entries() }
+        verifySuspend(exactly(1)) { mockKSafeHeaders.entries() }
     }
 
     @Test
     fun `should apply the custom config to the created api`() = runTest {
-        everySuspend { kSafeHeaders.entries() } returns emptySet()
+        everySuspend { mockKSafeHeaders.entries() } returns emptySet()
         var configApplied = false
 
         val api = repository.createCloudUmamiApi {

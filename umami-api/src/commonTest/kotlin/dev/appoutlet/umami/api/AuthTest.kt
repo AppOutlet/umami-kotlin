@@ -2,6 +2,7 @@ package dev.appoutlet.umami.api
 
 import dev.appoutlet.umami.domain.Session
 import dev.appoutlet.umami.domain.User
+import dev.appoutlet.umami.domain.fixture
 import dev.appoutlet.umami.testing.body
 import dev.appoutlet.umami.testing.getUmamiApiInstance
 import dev.appoutlet.umami.testing.respond
@@ -12,40 +13,27 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
-import kotlin.time.Instant
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 class AuthTest {
 
-    private val testUser = User(
-        id = "user-id-123",
-        username = "testuser",
-        role = "admin",
-        createdAt = Instant.parse("2023-01-01T00:00:00Z"),
-        isAdmin = true,
-    )
+    private val testUser = User.fixture()
     private val testToken = "test-jwt-token"
 
     @Test
     fun `login with username and password should return success response and set auth header`() = runTest {
-        val fixtureUsername = "testuser"
-        val fixturePassword = "testpassword"
-        val mockLoginResponse = Session(
-            token = testToken,
-            user = testUser,
-        )
+        val fixtureLoginRequest = Auth.Login.Request.fixture()
+        val mockLoginResponse = Session.fixture(token = testToken, user = testUser)
 
         val api = getUmamiApiInstance(
             "/api/auth/login" to { request ->
                 val loginRequest = request.body<Auth.Login.Request>()
-                loginRequest.username shouldBe fixtureUsername
-                loginRequest.password shouldBe fixturePassword
+                loginRequest.username shouldBe fixtureLoginRequest.username
+                loginRequest.password shouldBe fixtureLoginRequest.password
                 respond(mockLoginResponse)
             },
         )
 
-        val response = api.auth().login(fixtureUsername, fixturePassword)
+        val response = api.auth().login(fixtureLoginRequest.username, fixtureLoginRequest.password)
 
         response shouldBe mockLoginResponse
         api.headers.get(HttpHeaders.Authorization) shouldBe "Bearer $testToken"
@@ -53,14 +41,8 @@ class AuthTest {
 
     @Test
     fun `login with request object should return success response and set auth header`() = runTest {
-        val fixtureLoginRequest = Auth.Login.Request(
-            username = "testuser",
-            password = "testpassword",
-        )
-        val mockLoginResponse = Session(
-            token = testToken,
-            user = testUser,
-        )
+        val fixtureLoginRequest = Auth.Login.Request.fixture()
+        val mockLoginResponse = Session.fixture(token = testToken, user = testUser)
 
         val api = getUmamiApiInstance(
             "/api/auth/login" to { request ->
@@ -90,10 +72,7 @@ class AuthTest {
     @Test
     fun `login with API key should return success response and set x-umami-api-key header`() = runTest {
         val fixtureApiKey = "test-api-key"
-        val mockLoginResponse = Session(
-            token = "unused-token",
-            user = testUser,
-        )
+        val mockLoginResponse = Session.fixture(token = "unused-token", user = testUser)
 
         val api = getUmamiApiInstance(
             "/api/me" to { request ->
@@ -150,10 +129,7 @@ class AuthTest {
     @Test
     fun `login with API key should remove existing authorization header`() = runTest {
         val fixtureApiKey = "test-api-key"
-        val mockLoginResponse = Session(
-            token = "unused-token",
-            user = testUser,
-        )
+        val mockLoginResponse = Session.fixture(token = "unused-token", user = testUser)
 
         val api = getUmamiApiInstance(
             "/api/me" to { _ ->

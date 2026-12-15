@@ -90,18 +90,33 @@ private fun SignInContent(state: SignInState, onEvent: (SignInEvent) -> Unit, sh
         }
 
         Column(Modifier.widthIn(min = SignInFormPanelMinWidth, max = signInFormMaxWidth)) {
-            SignInForm(
-                state = state,
-                onEvent = onEvent,
-                showHeader = showBrandPanel.not(),
-                modifier = Modifier
-                    .widthIn(min = 400.dp)
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .screenPadding(),
-            )
+            AnimatedContent(targetState = state is SignInState.Loading) { isLoading ->
+                if (isLoading) {
+                    SignInLoading(modifier = Modifier.fillMaxSize())
+                } else {
+                    SignInForm(
+                        state = state,
+                        onEvent = onEvent,
+                        showHeader = showBrandPanel.not(),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .screenPadding(),
+                    )
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun SignInLoading(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.testTag("SignInLoadingScreen"),
+        contentAlignment = Alignment.Center,
+    ) {
+        CircularProgressIndicator()
     }
 }
 

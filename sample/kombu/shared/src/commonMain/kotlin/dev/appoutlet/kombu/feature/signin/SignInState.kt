@@ -17,6 +17,7 @@ enum class SignInMode {
  * combinations such as submitting and showing an error at the same time are impossible.
  */
 sealed interface SignInState {
+    data object Loading : SignInState
     data object Idle : SignInState
     data object Submitting : SignInState
     data class Error(val message: StringResource) : SignInState

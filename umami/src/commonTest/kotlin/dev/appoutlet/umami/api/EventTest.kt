@@ -15,9 +15,8 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.seconds
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class, ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class EventTest {
 
     @Test
@@ -31,12 +30,7 @@ class EventTest {
         val fixtureTimestamp = 1234567890L
         val fixtureId = "event-id"
 
-        val fixtureResponse = EventResponse(
-            cache = "event-cache-token",
-            sessionId = "session-id",
-            visitId = "visit-id",
-            beep = null,
-        )
+        val fixtureResponse = EventResponse.fixture()
 
         val umami = getUmamiInstance(
             "/api/send" to { request ->
@@ -82,12 +76,7 @@ class EventTest {
         val fixtureData = mapOf("key" to "value")
         val fixtureTimestamp = 1234567890L
         val fixtureId = "event-id"
-        val fixtureResponse = EventResponse(
-            cache = "event-cache-token",
-            sessionId = "session-id",
-            visitId = "visit-id",
-            beep = null,
-        )
+        val fixtureResponse = EventResponse.fixture()
 
         val umami = getUmamiInstance(
             "/api/send" to { request ->
@@ -122,32 +111,9 @@ class EventTest {
 
     @Test
     fun `store cache token`() = runTest {
-        val fixtureResponse = EventResponse(
-            cache = "event-cache-token",
-            sessionId = "session-id",
-            visitId = "visit-id",
-            beep = null,
-        )
+        val fixtureResponse = EventResponse.fixture()
 
-        val fixtureRequest = EventRequest(
-            type = "identify",
-            payload = EventPayload(
-                website = "website-id",
-                data = emptyMap(),
-                hostname = null,
-                language = null,
-                referrer = null,
-                screen = null,
-                title = null,
-                url = null,
-                name = null,
-                tag = null,
-                ip = null,
-                userAgent = "user-agent-string",
-                timestamp = null,
-                id = null,
-            ),
-        )
+        val fixtureRequest = EventRequest.fixture()
 
         val umami = getUmamiInstance(
             "/api/send" to { request ->

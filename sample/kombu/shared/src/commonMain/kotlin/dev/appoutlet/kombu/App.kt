@@ -1,6 +1,7 @@
 package dev.appoutlet.kombu
 
 import androidx.compose.runtime.Composable
+import dev.appoutlet.kombu.core.logging.getKoinLogger
 import dev.appoutlet.kombu.core.ui.theme.KombuTheme
 import org.koin.compose.KoinApplication
 import org.koin.plugin.module.dsl.koinConfiguration
@@ -14,7 +15,7 @@ import org.koin.plugin.module.dsl.koinConfiguration
 fun App() {
     KoinApplication(
         configuration = koinConfiguration<KombuKoinApplication> {
-            // No logging backend wired up yet; add one here when needed.
+            logger(getKoinLogger())
         },
     ) {
         KombuTheme {

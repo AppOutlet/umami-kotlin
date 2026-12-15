@@ -1,25 +1,16 @@
 package dev.appoutlet.umami.api
 
 import dev.appoutlet.umami.domain.Session
-import dev.appoutlet.umami.domain.User
+import dev.appoutlet.umami.domain.fixture
 import dev.appoutlet.umami.testing.getUmamiApiInstance
 import dev.appoutlet.umami.testing.respond
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
-import kotlin.time.Instant
 
 class BaseUrlTest {
 
-    private val mockSession = Session(
-        token = "test-token",
-        user = User(
-            id = "user-id",
-            username = "testuser",
-            role = "admin",
-            createdAt = Instant.parse("2023-01-01T00:00:00Z"),
-        ),
-    )
+    private val mockSession = Session.fixture()
 
     @Test
     fun `should use Cloud host and v1 prefix`() = runTest {

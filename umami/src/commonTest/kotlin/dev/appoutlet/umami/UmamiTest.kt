@@ -26,8 +26,8 @@ class UmamiTest {
         val fixtureIp = Ip("192.168.1.1")
         val fixtureUserAgent = "custom-user-agent"
         val fixtureEventQueueCapacity = 123
-        val fixtureClientEngine = mock<HttpClientEngine>()
-        val fixtureLogger = mock<UmamiLogger>()
+        val mockClientEngine = mock<HttpClientEngine>()
+        val mockLogger = mock<UmamiLogger>()
 
         val umami = Umami(website = fixtureWebsite) {
             baseUrl = fixtureUrl
@@ -37,9 +37,9 @@ class UmamiTest {
             ip = fixtureIp
             userAgent = fixtureUserAgent
             eventQueueCapacity = fixtureEventQueueCapacity
-            httpClientEngine = fixtureClientEngine
+            httpClientEngine = mockClientEngine
             coroutineScope = this@runTest
-            logger = fixtureLogger
+            logger = mockLogger
         }
 
         with(umami.options) {
@@ -51,9 +51,9 @@ class UmamiTest {
             ip shouldBe fixtureIp
             userAgent shouldBe fixtureUserAgent
             eventQueueCapacity shouldBe fixtureEventQueueCapacity
-            httpClientEngine shouldBe fixtureClientEngine
+            httpClientEngine shouldBe mockClientEngine
             coroutineScope shouldBe this@runTest
-            logger shouldBe fixtureLogger
+            logger shouldBe mockLogger
         }
 
         umami.eventQueueJob.cancel()

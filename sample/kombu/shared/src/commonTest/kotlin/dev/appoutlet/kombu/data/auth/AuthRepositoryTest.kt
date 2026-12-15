@@ -2,6 +2,7 @@ package dev.appoutlet.kombu.data.auth
 
 import dev.appoutlet.kombu.core.testing.respond
 import dev.appoutlet.kombu.core.umami.AuthSessionStore
+import dev.appoutlet.kombu.core.umami.KSafeHeaders
 import dev.appoutlet.kombu.data.auth.model.AuthSession
 import dev.appoutlet.kombu.data.auth.model.AuthType
 import dev.appoutlet.kombu.data.auth.model.fixture
@@ -21,7 +22,8 @@ import kotlin.test.Test
 class AuthRepositoryTest {
 
     private val mockAuthSessionStore = mock<AuthSessionStore>(mode = MockMode.autoUnit)
-    private val repository = AuthRepository(mockAuthSessionStore)
+    private val mockKSafeHeaders = mock<KSafeHeaders>(mode = MockMode.autoUnit)
+    private val repository = AuthRepository(mockAuthSessionStore, mockKSafeHeaders)
 
     @Test
     fun `should persist a cloud session with the api key`() = runTest {
@@ -66,5 +68,13 @@ class AuthRepositoryTest {
         verifySuspend(exactly(1)) {
             mockAuthSessionStore.save(expectedAuthSession)
         }
+    }
+
+    @Test
+    fun `should clear both the stored session and the stored headers`() = runTest {
+        repository.clearStoredAuthSession()
+
+        verifySuspend(exactly(1)) { mockAuthSessionStore.clear() }
+        verifySuspend(exactly(1)) { mockKSafeHeaders.clear() }
     }
 }

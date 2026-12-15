@@ -29,7 +29,7 @@ koin-plugin = "1.2.3"
 ksafe = "3.3.2"
 lucide = "2.2.1"
 orbit = "12.0.1"
-umami = "0.5.2"
+umami = "0.6.0"
 window = "1.5.1"
 
 [libraries]

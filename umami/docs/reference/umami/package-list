@@ -12,10 +12,10 @@ $dokka.location:dev.appoutlet.umami.api/EventResponse/visitId/#/PointingToDeclar
 $dokka.location:dev.appoutlet.umami.api/EventType.Event///PointingToDeclaration/{"org.jetbrains.dokka.links.EnumEntryDRIExtra":{"key":"org.jetbrains.dokka.links.EnumEntryDRIExtra"}}umami/dev.appoutlet.umami.api/-event-type/-event/index.html
 $dokka.location:dev.appoutlet.umami.api/EventType.Identify///PointingToDeclaration/{"org.jetbrains.dokka.links.EnumEntryDRIExtra":{"key":"org.jetbrains.dokka.links.EnumEntryDRIExtra"}}umami/dev.appoutlet.umami.api/-event-type/-identify/index.html
 $dokka.location:dev.appoutlet.umami.api/EventType///PointingToDeclaration/umami/dev.appoutlet.umami.api/-event-type/index.html
-$dokka.location:dev.appoutlet.umami.api/EventType/entries/#/PointingToDeclaration/umami/dev.appoutlet.umami.api/-event-type/entries.html
+$dokka.location:dev.appoutlet.umami.api/EventType/entries/#/companion/PointingToDeclaration/umami/dev.appoutlet.umami.api/-event-type/entries.html
 $dokka.location:dev.appoutlet.umami.api/EventType/value/#/PointingToDeclaration/umami/dev.appoutlet.umami.api/-event-type/value.html
-$dokka.location:dev.appoutlet.umami.api/EventType/valueOf/#kotlin.String/PointingToDeclaration/umami/dev.appoutlet.umami.api/-event-type/value-of.html
-$dokka.location:dev.appoutlet.umami.api/EventType/values/#/PointingToDeclaration/umami/dev.appoutlet.umami.api/-event-type/values.html
+$dokka.location:dev.appoutlet.umami.api/EventType/valueOf/#kotlin.String/companion/PointingToDeclaration/umami/dev.appoutlet.umami.api/-event-type/value-of.html
+$dokka.location:dev.appoutlet.umami.api/EventType/values/#/companion/PointingToDeclaration/umami/dev.appoutlet.umami.api/-event-type/values.html
 $dokka.location:dev.appoutlet.umami.core////PointingToDeclaration/umami/dev.appoutlet.umami.core/index.html
 $dokka.location:dev.appoutlet.umami.core//defaultHttpClientEngine/#/PointingToDeclaration/umami/dev.appoutlet.umami.core/default-http-client-engine.html
 $dokka.location:dev.appoutlet.umami.domain////PointingToDeclaration/umami/dev.appoutlet.umami.domain/index.html
@@ -78,9 +78,9 @@ $dokka.location:dev.appoutlet.umami.util.logger/UmamiLogger.Severity.Info///Poin
 $dokka.location:dev.appoutlet.umami.util.logger/UmamiLogger.Severity.Verbose///PointingToDeclaration/{"org.jetbrains.dokka.links.EnumEntryDRIExtra":{"key":"org.jetbrains.dokka.links.EnumEntryDRIExtra"}}umami/dev.appoutlet.umami.util.logger/-umami-logger/-severity/-verbose/index.html
 $dokka.location:dev.appoutlet.umami.util.logger/UmamiLogger.Severity.Warn///PointingToDeclaration/{"org.jetbrains.dokka.links.EnumEntryDRIExtra":{"key":"org.jetbrains.dokka.links.EnumEntryDRIExtra"}}umami/dev.appoutlet.umami.util.logger/-umami-logger/-severity/-warn/index.html
 $dokka.location:dev.appoutlet.umami.util.logger/UmamiLogger.Severity///PointingToDeclaration/umami/dev.appoutlet.umami.util.logger/-umami-logger/-severity/index.html
-$dokka.location:dev.appoutlet.umami.util.logger/UmamiLogger.Severity/entries/#/PointingToDeclaration/umami/dev.appoutlet.umami.util.logger/-umami-logger/-severity/entries.html
-$dokka.location:dev.appoutlet.umami.util.logger/UmamiLogger.Severity/valueOf/#kotlin.String/PointingToDeclaration/umami/dev.appoutlet.umami.util.logger/-umami-logger/-severity/value-of.html
-$dokka.location:dev.appoutlet.umami.util.logger/UmamiLogger.Severity/values/#/PointingToDeclaration/umami/dev.appoutlet.umami.util.logger/-umami-logger/-severity/values.html
+$dokka.location:dev.appoutlet.umami.util.logger/UmamiLogger.Severity/entries/#/companion/PointingToDeclaration/umami/dev.appoutlet.umami.util.logger/-umami-logger/-severity/entries.html
+$dokka.location:dev.appoutlet.umami.util.logger/UmamiLogger.Severity/valueOf/#kotlin.String/companion/PointingToDeclaration/umami/dev.appoutlet.umami.util.logger/-umami-logger/-severity/value-of.html
+$dokka.location:dev.appoutlet.umami.util.logger/UmamiLogger.Severity/values/#/companion/PointingToDeclaration/umami/dev.appoutlet.umami.util.logger/-umami-logger/-severity/values.html
 $dokka.location:dev.appoutlet.umami.util.logger/UmamiLogger///PointingToDeclaration/umami/dev.appoutlet.umami.util.logger/-umami-logger/index.html
 $dokka.location:dev.appoutlet.umami.util.logger/UmamiLogger/debug/#kotlin.String/PointingToDeclaration/umami/dev.appoutlet.umami.util.logger/-umami-logger/debug.html
 $dokka.location:dev.appoutlet.umami.util.logger/UmamiLogger/error/#kotlin.String#kotlin.Throwable?/PointingToDeclaration/umami/dev.appoutlet.umami.util.logger/-umami-logger/error.html

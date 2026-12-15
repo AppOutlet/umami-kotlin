@@ -6,6 +6,7 @@ import dev.appoutlet.umami.util.headers.SuspendMutableMap
 import dev.appoutlet.umami.util.logger.DefaultUmamiLogger
 import dev.appoutlet.umami.util.logger.UmamiLogger
 import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.plugins.HttpSendInterceptor
 
 /**
  * A DSL-style builder for configuring [UmamiApi].
@@ -41,6 +42,15 @@ class UmamiApiConfig {
      * Defaults to [InMemoryHeaders].
      */
     var headers: SuspendMutableMap<String, String> = InMemoryHeaders()
+
+    /**
+     * Custom interceptors added to the HTTP send pipeline, in list order
+     * (first = outermost). They run before the built-in header injection;
+     * each can call `execute(request)` to continue the chain and inspect
+     * the [io.ktor.client.call.HttpClientCall] response before returning it.
+     * Defaults to an empty list (no custom interceptors).
+     */
+    var httpSendInterceptors: List<HttpSendInterceptor> = emptyList()
 
     /**
      * Convenience function to set the base URL for a self-hosted instance.

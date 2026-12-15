@@ -5,6 +5,7 @@ import dev.appoutlet.umami.api.UmamiApi
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.HttpSendInterceptor
 import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.HttpResponseData
 import io.ktor.content.TextContent
@@ -24,6 +25,7 @@ val json = Json {
 fun getUmamiApiInstance(
     vararg requests: Pair<String, MockRequestHandleScope.(HttpRequestData) -> HttpResponseData>,
     baseUrl: BaseUrl = BaseUrl.SelfHosted(baseUrl = "http://localhost:3000", prefix = "api"),
+    httpSendInterceptors: List<HttpSendInterceptor> = emptyList(),
 ): UmamiApi {
     val mockEngine = MockEngine { request ->
         mapOf(*requests)[request.url.encodedPath]
@@ -33,6 +35,7 @@ fun getUmamiApiInstance(
     return UmamiApi {
         httpClientEngine = mockEngine
         this.baseUrl = baseUrl
+        this.httpSendInterceptors = httpSendInterceptors
     }
 }
 

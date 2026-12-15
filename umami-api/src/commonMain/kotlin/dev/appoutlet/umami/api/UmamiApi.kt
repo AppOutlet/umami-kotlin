@@ -75,7 +75,13 @@ class UmamiApi(block: UmamiApiConfig.() -> Unit = {}) {
                 )
             }
         }.apply {
-            plugin(HttpSend).intercept { requestBuilder ->
+            val httpSend = plugin(HttpSend)
+
+            config.httpSendInterceptors.forEach { interceptor ->
+                httpSend.intercept(interceptor)
+            }
+
+            httpSend.intercept { requestBuilder ->
                 headers.entries().forEach { (key, value) ->
                     requestBuilder.headers.append(name = key, value = value)
                 }

@@ -2,6 +2,7 @@ package dev.appoutlet.kombu.data.auth
 
 import dev.appoutlet.kombu.core.allopen.Open
 import dev.appoutlet.kombu.core.umami.AuthSessionStore
+import dev.appoutlet.kombu.core.umami.KSafeHeaders
 import dev.appoutlet.kombu.data.auth.model.AuthSession
 import dev.appoutlet.kombu.data.auth.model.AuthType
 import dev.appoutlet.umami.api.UmamiApi
@@ -18,7 +19,7 @@ import org.koin.core.annotation.Single
  */
 @Open
 @Single
-internal class AuthRepository(private val authSessionStore: AuthSessionStore) {
+internal class AuthRepository(private val authSessionStore: AuthSessionStore, private val kSafeHeaders: KSafeHeaders) {
 
     suspend fun signInToCloud(api: UmamiApi, apiKey: String): Session {
         val session = api.auth().login(apiKey)
@@ -36,5 +37,8 @@ internal class AuthRepository(private val authSessionStore: AuthSessionStore) {
 
     suspend fun getCurrentAuthSession() = authSessionStore.get()
 
-    suspend fun clearStoredAuthSession() = authSessionStore.clear()
+    suspend fun clearStoredAuthSession() {
+        authSessionStore.clear()
+        kSafeHeaders.clear()
+    }
 }

@@ -3,9 +3,9 @@ package dev.appoutlet.umami.testing
 import dev.appoutlet.umami.api.BaseUrl
 import dev.appoutlet.umami.api.UmamiApi
 import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.plugins.HttpSendInterceptor
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.HttpSendInterceptor
 import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.HttpResponseData
 import io.ktor.content.TextContent

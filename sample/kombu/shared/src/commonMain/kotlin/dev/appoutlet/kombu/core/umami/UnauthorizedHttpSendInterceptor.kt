@@ -20,9 +20,7 @@ import org.koin.core.annotation.Single
  */
 @Open
 @Single
-internal class UnauthorizedHttpSendInterceptor(
-    private val authRepository: AuthRepository,
-) {
+internal class UnauthorizedHttpSendInterceptor(private val authRepository: AuthRepository) {
 
     private val log by logger()
 

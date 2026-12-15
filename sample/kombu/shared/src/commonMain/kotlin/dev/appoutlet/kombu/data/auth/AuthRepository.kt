@@ -19,10 +19,7 @@ import org.koin.core.annotation.Single
  */
 @Open
 @Single
-internal class AuthRepository(
-    private val authSessionStore: AuthSessionStore,
-    private val kSafeHeaders: KSafeHeaders,
-) {
+internal class AuthRepository(private val authSessionStore: AuthSessionStore, private val kSafeHeaders: KSafeHeaders) {
 
     suspend fun signInToCloud(api: UmamiApi, apiKey: String): Session {
         val session = api.auth().login(apiKey)

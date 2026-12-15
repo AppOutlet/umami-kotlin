@@ -33,10 +33,7 @@ internal class UmamiRepository(
     fun createSelfHostedUmamiApi(baseUrl: String, umamiApiConfig: UmamiApiConfig.() -> Unit): UmamiApi =
         createUmamiApi(BaseUrl.SelfHosted(baseUrl), umamiApiConfig)
 
-    private fun createUmamiApi(
-        baseUrl: BaseUrl,
-        umamiApiConfig: UmamiApiConfig.() -> Unit,
-    ): UmamiApi = UmamiApi {
+    private fun createUmamiApi(baseUrl: BaseUrl, umamiApiConfig: UmamiApiConfig.() -> Unit): UmamiApi = UmamiApi {
         this.baseUrl = baseUrl
         headers = kSafeHeaders
         httpSendInterceptors = listOf(unauthorizedHttpSendInterceptor.interceptor)

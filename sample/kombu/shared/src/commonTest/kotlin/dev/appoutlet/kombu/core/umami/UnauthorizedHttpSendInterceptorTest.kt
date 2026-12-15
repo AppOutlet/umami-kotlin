@@ -1,10 +1,15 @@
 package dev.appoutlet.kombu.core.umami
 
 import dev.appoutlet.kombu.core.testing.respond
+import dev.appoutlet.kombu.data.auth.AuthRepository
 import dev.appoutlet.umami.api.UmamiApi
 import dev.appoutlet.umami.api.auth
 import dev.appoutlet.umami.domain.User
 import dev.appoutlet.umami.domain.fixture
+import dev.mokkery.MockMode
+import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode.Companion.exactly
+import dev.mokkery.verifySuspend
 import io.kotest.matchers.shouldBe
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -21,6 +26,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class UnauthorizedHttpSendInterceptorTest {
 
     private val user = User.fixture()
+    private val mockAuthRepository = mock<AuthRepository>(mode = MockMode.autoUnit)
 
     @Test
     fun `should broadcast an event on a 401 response`() = runTest {
@@ -29,6 +35,7 @@ class UnauthorizedHttpSendInterceptorTest {
 
         assertFailsWith<ClientRequestException> { api.auth().verify() }
 
+        verifySuspend(exactly(1)) { mockAuthRepository.clearStoredAuthSession() }
         receiveUnauthorizedEvent() shouldBe Unit
     }
 
@@ -37,11 +44,12 @@ class UnauthorizedHttpSendInterceptorTest {
         drainUnauthorizedEvents()
         val api = UmamiApi {
             httpClientEngine = MockEngine { respond(user) }
-            httpSendInterceptors = listOf(UnauthorizedHttpSendInterceptor().interceptor)
+            httpSendInterceptors = listOf(UnauthorizedHttpSendInterceptor(mockAuthRepository).interceptor)
         }
 
         api.auth().verify() shouldBe user
 
+        verifySuspend(exactly(0)) { mockAuthRepository.clearStoredAuthSession() }
         receiveUnauthorizedEvent() shouldBe null
     }
 
@@ -52,6 +60,7 @@ class UnauthorizedHttpSendInterceptorTest {
 
         assertFailsWith<ServerResponseException> { api.auth().verify() }
 
+        verifySuspend(exactly(0)) { mockAuthRepository.clearStoredAuthSession() }
         receiveUnauthorizedEvent() shouldBe null
     }
 
@@ -63,13 +72,14 @@ class UnauthorizedHttpSendInterceptorTest {
         assertFailsWith<ClientRequestException> { api.auth().verify() }
         assertFailsWith<ClientRequestException> { api.auth().verify() }
 
+        verifySuspend(exactly(2)) { mockAuthRepository.clearStoredAuthSession() }
         receiveUnauthorizedEvent() shouldBe Unit
         receiveUnauthorizedEvent() shouldBe null
     }
 
     private fun apiResponding(status: HttpStatusCode): UmamiApi = UmamiApi {
         httpClientEngine = MockEngine { respond("", status) }
-        httpSendInterceptors = listOf(UnauthorizedHttpSendInterceptor().interceptor)
+        httpSendInterceptors = listOf(UnauthorizedHttpSendInterceptor(mockAuthRepository).interceptor)
     }
 
     // The conflated channel holds at most one pending event; consuming it clears stale state

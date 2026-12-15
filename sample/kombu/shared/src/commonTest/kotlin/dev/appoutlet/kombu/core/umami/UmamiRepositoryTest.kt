@@ -11,13 +11,20 @@ import dev.mokkery.verify.VerifyMode.Companion.exactly
 import dev.mokkery.verifySuspend
 import io.kotest.matchers.shouldBe
 import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.ClientRequestException
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.test.Test
+import kotlin.test.assertFailsWith
+import kotlin.time.Duration.Companion.milliseconds
 
 class UmamiRepositoryTest {
     private val mockKSafeHeaders = mock<KSafeHeaders>()
-    private val repository = UmamiRepository(mockKSafeHeaders)
+    private val repository = UmamiRepository(mockKSafeHeaders, unauthorizedHttpSendInterceptor = UnauthorizedHttpSendInterceptor())
     private val user = User.fixture()
 
     @Test
@@ -70,4 +77,41 @@ class UmamiRepositoryTest {
 
         configApplied shouldBe true
     }
+
+    @Test
+    fun `should broadcast an unauthorized event when a cloud client receives a 401`() = runTest {
+        drainUnauthorizedEvents()
+        everySuspend { mockKSafeHeaders.entries() } returns emptySet()
+
+        val api = repository.createCloudUmamiApi {
+            httpClientEngine = MockEngine { respond("", HttpStatusCode.Unauthorized) }
+        }
+
+        assertFailsWith<ClientRequestException> { api.auth().verify() }
+
+        receiveUnauthorizedEvent() shouldBe Unit
+    }
+
+    @Test
+    fun `should broadcast an unauthorized event when a self hosted client receives a 401`() = runTest {
+        drainUnauthorizedEvents()
+        everySuspend { mockKSafeHeaders.entries() } returns emptySet()
+
+        val api = repository.createSelfHostedUmamiApi("https://analytics.example.com") {
+            httpClientEngine = MockEngine { respond("", HttpStatusCode.Unauthorized) }
+        }
+
+        assertFailsWith<ClientRequestException> { api.auth().verify() }
+
+        receiveUnauthorizedEvent() shouldBe Unit
+    }
+
+    // The conflated channel holds at most one pending event; consuming it clears stale state
+    // left over from previous tests.
+    private suspend fun drainUnauthorizedEvents() {
+        withTimeoutOrNull(1.milliseconds) { UnauthorizedSessionEvents.events.first() }
+    }
+
+    private suspend fun receiveUnauthorizedEvent(): Unit? =
+        withTimeoutOrNull(100.milliseconds) { UnauthorizedSessionEvents.events.first() }
 }

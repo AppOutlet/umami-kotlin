@@ -11,23 +11,35 @@ import org.koin.core.annotation.Single
  *
  * Cloud clients use [BaseUrl.Cloud]; self-hosted clients are created from the instance URL entered
  * by the user.
+ *
+ * Every client installs the unauthorized interceptor, so a `401` from any call (including
+ * sign-in and launch-verification calls) broadcasts a session-invalidation event. The UI
+ * decides how to react based on the current route — see `ClearSessionOnUnauthorized` in
+ * `Navigation`.
  */
 @Open
 @Single
-internal class UmamiRepository(private val kSafeHeaders: KSafeHeaders) {
+internal class UmamiRepository(
+    private val kSafeHeaders: KSafeHeaders,
+    private val unauthorizedHttpSendInterceptor: UnauthorizedHttpSendInterceptor,
+) {
     fun createCloudUmamiApi(): UmamiApi = createCloudUmamiApi(umamiApiConfig = {})
 
-    fun createCloudUmamiApi(umamiApiConfig: UmamiApiConfig.() -> Unit): UmamiApi = UmamiApi {
-        baseUrl = BaseUrl.Cloud
-        headers = kSafeHeaders
-        umamiApiConfig()
-    }
+    fun createCloudUmamiApi(umamiApiConfig: UmamiApiConfig.() -> Unit): UmamiApi =
+        createUmamiApi(BaseUrl.Cloud, umamiApiConfig)
 
     fun createSelfHostedUmamiApi(baseUrl: String): UmamiApi = createSelfHostedUmamiApi(baseUrl, {})
 
-    fun createSelfHostedUmamiApi(baseUrl: String, umamiApiConfig: UmamiApiConfig.() -> Unit): UmamiApi = UmamiApi {
-        this.baseUrl = BaseUrl.SelfHosted(baseUrl)
+    fun createSelfHostedUmamiApi(baseUrl: String, umamiApiConfig: UmamiApiConfig.() -> Unit): UmamiApi =
+        createUmamiApi(BaseUrl.SelfHosted(baseUrl), umamiApiConfig)
+
+    private fun createUmamiApi(
+        baseUrl: BaseUrl,
+        umamiApiConfig: UmamiApiConfig.() -> Unit,
+    ): UmamiApi = UmamiApi {
+        this.baseUrl = baseUrl
         headers = kSafeHeaders
+        httpSendInterceptors = listOf(unauthorizedHttpSendInterceptor.interceptor)
         umamiApiConfig()
     }
 }

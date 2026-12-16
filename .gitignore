@@ -26,3 +26,4 @@ Pods/
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
+.agents/skills/*-workspace

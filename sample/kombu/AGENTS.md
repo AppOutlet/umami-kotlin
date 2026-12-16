@@ -38,7 +38,7 @@ Run all Gradle commands from the **repo root**, not `sample/kombu` (the wrapper 
 
 ## Testing
 
-Follow the repo skills `.agents/skills/testing/SKILL.md` and `.agents/skills/fixtures/fixtures.md`.
+Follow the repo testing skill `.agents/skills/testing/SKILL.md` and its fixture reference `.agents/skills/testing/reference/fixture.md`.
 
 - Tests live in `shared/src/commonTest`; use backtick names, Kotest `shouldBe`, `runTest`, Ktor `MockEngine`, and Mokkery. Helpers are in `dev.appoutlet.kombu.core.testing` (`respond<T>()`, `clientRequestException`, `ViewModelTest`).
 - **Mocking gotcha**: Mokkery cannot mock final Kotlin classes. Annotate production classes that tests mock with `dev.appoutlet.kombu.core.allopen.Open` (`@Open`), which the AllOpen plugin opens automatically. Prefix mock fields with `mock`; use `MockMode.autoUnit` for Unit-returning collaborators; do not use `any()` matchers.

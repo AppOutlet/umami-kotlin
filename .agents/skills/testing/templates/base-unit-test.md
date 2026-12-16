@@ -22,15 +22,15 @@ fun `should return tasks due today and overdue tasks`() = runTest {
 Use this shape for mapper tests and other unit tests that transform a fixture into a structured result.
 
 ```kotlin
-private val fixtureOutpostConfig = OutpostConfig.fixture()
-private val subject = HomeViewDataMapper(fixtureOutpostConfig)
+private val fixtureHomeConfig = HomeConfig.fixture()
+private val subject = HomeViewDataMapper(fixtureHomeConfig)
 
 @Test
 fun `should map config metadata and content to view data`() {
     val result = subject.map()
 
-    result.header.title shouldBe fixtureOutpostConfig.appMetadata.title
-    result.header.headline shouldBe fixtureOutpostConfig.appMetadata.headline
+    result.header.title shouldBe fixtureHomeConfig.appMetadata.title
+    result.header.headline shouldBe fixtureHomeConfig.appMetadata.headline
     result.sections shouldBe listOf(
         HomeViewData.Section.Articles,
         HomeViewData.Section.Videos,

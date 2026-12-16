@@ -1,0 +1,107 @@
+{
+  "skill_name": "testing",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Write unit tests for this class following the project's testing conventions. Put the tests in `commonTest`.\n\n```kotlin\nclass SessionRepository(\n    private val store: SessionStore,\n    private val clock: Clock,\n) {\n    suspend fun save(session: Session) { store.save(session) }\n\n    suspend fun activeAt(now: Instant): List<Session> = store.all().filter { it.expiresAt > now }\n}\n```\n\n`SessionStore` is a final Kotlin class that has `suspend fun all(): List<Session>` and `suspend fun save(session: Session): Unit`. `Clock` is an interface with `fun now(): Instant`. `Session` is a domain model with an existing `Session.fixture()` helper.",
+      "expected_output": "A `commonTest` test class covering `SessionRepository` with Kotest assertions, Mokkery mocks, fixtures, and `runTest`.",
+      "files": [],
+      "expectations": [
+        "Writes the tests in the `commonTest` source set and wraps suspend calls in `kotlinx.coroutines.test.runTest`.",
+        "Uses Kotest matchers such as `shouldBe` and does not use plain `assert()`.",
+        "Creates Mokkery mocks for `SessionStore` and `Clock` with variable names prefixed by `mock` (for example `mockSessionStore`).",
+        "Ensures final collaborator classes such as `SessionStore` are annotated with `@Open` so Mokkery can mock them.",
+        "Uses `MockMode.autoUnit` for a mock whose functions return `Unit` instead of explicitly stubbing those `Unit`-returning functions.",
+        "Does not use Mokkery's `any()` matcher in mock setup or verification; uses the exact expected fixture value or a meaningful matcher instead.",
+        "Uses `Session.fixture()` for test inputs and expected values instead of manually constructing `Session` objects or restating non-load-bearing defaults.",
+        "Names test methods with backticks and sentence-style names, keeps tests small and deterministic, and combines related assertions from the same behavior in one test.",
+        "Verifies collaborator interactions only when the call itself is meaningful behavior, using `verifySuspend` with exact arguments and `verifyNoMoreCalls(...)` when asserting no other calls happened."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Create the test fixture for this new domain model following the project's fixture conventions:\n\n```kotlin\n@Serializable\ndata class Workspace(\n    val id: String,\n    val name: String,\n    val owner: Owner,\n    val tags: List<Tag>,\n    val parentId: String?,\n    val createdAt: Instant,\n    val archivedAt: Instant?,\n)\n```\n\nNo `OwnerFixture` or `TagFixture` exists yet. `Owner` is a `@Serializable` data class with constructor `(id: String, displayName: String, isAdmin: Boolean)`. `Tag` is a `@Serializable` data class with constructor `(id: String, label: String)`. All models live in package `com.example.myapp.domain` inside module `app`.",
+      "expected_output": "`WorkspaceFixture.kt` created alongside cascaded `OwnerFixture.kt` and `TagFixture.kt` in `commonTest`, mirroring the constructors with deterministic, non-null, meaningful fixture defaults.",
+      "files": [],
+      "expectations": [
+        "Creates `WorkspaceFixture.kt` in `app/src/commonTest/kotlin/com/example/myapp/domain/` using the model's exact package, and creates fixtures only in `commonTest`.",
+        "Cascades first to create `OwnerFixture.kt` and `TagFixture.kt` in the same `commonTest` package before finishing `WorkspaceFixture.kt`, and reports which fixtures were created.",
+        "Defines `fun Workspace.Companion.fixture(...)`, `fun Owner.Companion.fixture(...)`, and `fun Tag.Companion.fixture(...)` as extensions on each model's synthesized companion without adding custom companion objects to the production models.",
+        "Mirrors each primary constructor exactly: same parameter names, types, order, and nullability, with no invented fixture-only parameters.",
+        "Gives every argument a non-null default even when the constructor parameter is nullable; `parentId` and `archivedAt` default to non-null values.",
+        "Uses fixed valid UUID-shaped strings for IDs, fixed ISO `Instant` values for timestamps, and readable meaningful names/booleans instead of empty strings, `false`, or `\"test\"`.",
+        "Uses deterministic defaults only; no `Uuid.random()`, `Instant.now()`, current time, or random values.",
+        "Defaults `owner` to `Owner.fixture()` and `tags` to a list of at least three distinct `Tag.fixture(...)` entries varied by a field such as `label`; no empty collections.",
+        "Passes every fixture argument through to the model constructor and keeps defaults reproducible across runs."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Write a `commonTest` unit test for this Orbit ViewModel using the project's shared `ViewModelTest` base class:\n\n```kotlin\nclass ProfileViewModel(\n    private val repository: ProfileRepository,\n) : ViewModel() {\n    // State: ProfileState (Idle, Loading, Success(ProfileViewData), Error)\n    // Side effects: ProfileSideEffect (ShowMessage(String))\n    // onCreate() triggers load(); retry() triggers load() again\n}\n```\n\n`ProfileRepository` is a final class with `suspend fun loadProfile(): Profile`. `ProfileFixture.kt` and `ProfileViewData.fixture()` already exist. The ViewModel emits `ProfileState.Success(mappedData)` on success and `ProfileSideEffect.ShowMessage(...)` on failure.",
+      "expected_output": "A `ProfileViewModelTest` extending the shared `ViewModelTest<ProfileViewModel, ProfileState, ProfileSideEffect>` and implementing `createViewModel()`, following all ViewModel test rules.",
+      "files": [],
+      "expectations": [
+        "Puts the test in `commonTest` and extends the shared `ViewModelTest<ProfileViewModel, ProfileState, ProfileSideEffect>` base class, implementing `createViewModel()`.",
+        "Does not manually set or reset `Dispatchers.Main`, create a `runTest` wrapper, or configure the Orbit test container in each test class.",
+        "Creates collaborator mocks with Mokkery and names them with the `mock` prefix; annotates final mocked classes with `@Open` if needed.",
+        "Configures all mock answers before calling the inherited `assert { ... }` Orbit block because `assert` runs `onCreate()`.",
+        "Asserts the synchronous initial state through `viewModel.container.stateFlow.value` instead of using `expectInternalState` inside `assert { ... }` for the initial state.",
+        "Uses Orbit test-context assertions such as `expectInternalState(...)` and `expectSideEffect(...)` inside `assert { ... }` to verify states and side effects produced by `onCreate()` or actions, without wrapping in another `runTest`.",
+        "Uses Kotest assertions such as `shouldBe` for direct assertions and backtick sentence-style test names.",
+        "Uses existing fixtures for view data and domain values, overriding only load-bearing fields.",
+        "Verifies collaborator calls only when the call is meaningful behavior, using Mokkery verification with exact arguments and no `any()` matcher.",
+        "Covers related state and side-effect assertions from the same behavior in one compact test."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Add a Compose Multiplatform UI test in `commonTest` for `ProfileScreen`. The composable takes explicit `viewData: ProfileViewData` and `onEvent: (ProfileEvent) -> Unit`. The screen root already has test tag `ProfileScreen`, the edit button has test tag `ProfileScreen:Edit`, the title uses `Res.string.profile_title`, and the save button emits `ProfileEvent.Save`. `ProfileViewData.fixture()` already exists.",
+      "expected_output": "A compact UI test that renders `ProfileScreen` with explicit fixture view data, captures emitted events, and queries stable test tags and resource strings.",
+      "files": [],
+      "expectations": [
+        "Places the UI test in `commonTest` and renders only the smallest composable needed, passing explicit `viewData` and `onEvent`; never uses Koin, a real ViewModel, navigation, or the full app.",
+        "Uses a fixture for `ProfileViewData`, overriding only fields that are load-bearing for the test case.",
+        "Queries nodes by stable test tags first, such as `ProfileScreen` and `ProfileScreen:Edit`, and adds a tag to the production composable only if a tested node lacks one.",
+        "Uses user-facing text or `onNodeWithContentDescription(...)` only when that text or accessibility label is the behavior being verified; uses it for icon-only actions and accessibility labels.",
+        "Asserts production copy via `getString(Res.string.profile_title)` with explicit generated resource imports, not hardcoded production strings.",
+        "Captures emitted events in a nullable variable or `mutableListOf<ProfileEvent>()`, performs the UI action, and asserts the event with Kotest `shouldBe`.",
+        "Passes `useUnmergedTree = true` only when the test requires internal semantics such as text fields, placeholder visibility, or nested component tags.",
+        "Uses appropriate Compose assertions (`assertIsDisplayed`, `assertDoesNotExist`, `assertIsEnabled`, `assertIsNotEnabled`, `assertTextEquals`, `assertIsOn`, `assertIsOff`) focused on visible behavior.",
+        "Uses `waitForIdle()` after changing state from the test and `mainClock.advanceTimeBy(...)` plus `waitForIdle()` for UI timers.",
+        "Combines a state change and its emitted event from the same user flow in one compact journey test when appropriate, keeps render-only state tests focused, and leaves no `printTree` debug calls in the final test."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "A domain model gained constructor parameters and an existing test now overrides a fixture default without needing to. Update the fixture and the test.\n\nCurrent fixture in `commonTest` under package `com.example.myapp.domain`:\n\n```kotlin\nfun Project.Companion.fixture(\n    id: String = \"550e8400-e29b-41d4-a716-446655440000\",\n    name: String = \"Acme Redesign\",\n    description: String = \"Website redesign\",\n): Project = Project(id, name, description)\n```\n\n`Project` is now:\n\n```kotlin\n@Serializable\ndata class Project(\n    val id: String,\n    val name: String,\n    val description: String,\n    val owner: Owner,\n    val archivedAt: Instant?,\n)\n```\n\n`Owner` is a plain data class `data class Owner(val id: String, val displayName: String)` in the same package. It is not `@Serializable`, currently has no companion object, and no `OwnerFixture.kt` exists. `Project` is `@Serializable`. The test currently does:\n\n```kotlin\nval project = Project.fixture(name = \"Acme Redesign\")\nval result = mapper.map(project)\nresult.name shouldBe \"Acme Redesign\"\n```",
+      "expected_output": "Updated `ProjectFixture.kt` with the new mirrored parameters, a cascaded `OwnerFixture.kt` and companion object where required, and the test simplified to use fixture defaults.",
+      "files": [],
+      "expectations": [
+        "Updates `ProjectFixture.kt` in `commonTest` under the exact package so its signature mirrors the new `Project` constructor: same parameter names, types, order, and nullability.",
+        "Adds `owner` with a default of `Owner.fixture()` and `archivedAt` with a non-null fixed `Instant` default, passing both through to the `Project` constructor.",
+        "Cascades to create `OwnerFixture.kt` in `commonTest` in the same package before finishing `ProjectFixture.kt`, extending `Owner.Companion`.",
+        "Adds an empty `companion object` as the last element of `Owner`'s class body only because `Owner` has neither a declared nor a synthesized companion; does not add a custom companion to `@Serializable` `Project`.",
+        "Keeps defaults deterministic, meaningful, and reproducible: valid fixed UUID strings, readable strings, fixed ISO instants, no nulls, and no random or current-time values.",
+        "Removes the redundant `name = \"Acme Redesign\"` override from the test and calls `Project.fixture()` bare, asserting `result.name shouldBe project.name`.",
+        "Overrides fixture parameters only when they are load-bearing for the specific test case and reports the cascaded fixture that was created."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Review and fix this `commonTest` test so it follows the project's testing rules while keeping the behavior it covers:\n\n```kotlin\nclass ProfileMapperTest {\n    @Test\n    fun testProfile() = runTest {\n        val repo = mock<ProfileRepository>()\n        everySuspend { repo.load(any()) } returns Profile(\n            id = \"1\",\n            name = \"Alice\",\n            bio = \"\",\n            avatarUrl = null,\n            tags = emptyList(),\n        )\n        val result = ProfileMapper(repo).map(\"1\")\n        assert(result.name == \"Alice\")\n    }\n}\n```\n\n`ProfileRepository` is a final class with `suspend fun load(id: String): Profile`. `Profile` is a `@Serializable` domain model with fields `id: String`, `name: String`, `bio: String`, `avatarUrl: String?`, and `tags: List<Tag>`, where `Tag` is a `@Serializable` data class with fields `id: String` and `label: String`. Neither fixture exists yet. Both models live in `commonTest` package `com.example.myapp.domain`.",
+      "expected_output": "A corrected `ProfileMapperTest` using fixtures, properly named Mokkery mocks, Kotest assertions, exact arguments, and no plain `assert()` or `any()` matcher.",
+      "files": [],
+      "expectations": [
+        "Creates `ProfileFixture.kt` and cascaded `TagFixture.kt` in `commonTest` under `com.example.myapp.domain` before using them, mirroring each constructor exactly with deterministic non-null defaults.",
+        "Gives `avatarUrl` a non-null realistic default and `tags` at least three distinct `Tag.fixture(...)` entries; does not use `emptyList()` as a fixture default.",
+        "Replaces the inline `Profile(...)` literal with `Profile.fixture()` and overrides only load-bearing parameters for the test.",
+        "Renames the mock variable to use the `mock` prefix, such as `mockProfileRepository`.",
+        "Annotates the final mocked production class `ProfileRepository` with `@Open` so Mokkery can mock it.",
+        "Replaces the `any()` matcher with the exact expected ID `\"1\"` or another meaningful matcher and stubs the mock with deterministic fixture data.",
+        "Replaces plain `assert(...)` with Kotest matchers such as `shouldBe` and asserts against fixture-derived expected values rather than duplicating hardcoded literals.",
+        "Uses a backtick sentence-style test name, keeps `runTest` because `load` is suspend, combines related assertions from the same behavior in one test, and does not explicitly stub `Unit`-returning mock functions.",
+        "Keeps the test small, deterministic, and focused on the unit boundary without introducing integration infrastructure."
+      ]
+    }
+  ]
+}

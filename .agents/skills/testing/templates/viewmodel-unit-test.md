@@ -1,8 +1,8 @@
 # ViewModel Unit Test Pattern
 
 Use this pattern for ViewModel tests in `commonTest`. ViewModel tests extend the shared
-`dev.appoutlet.outpost.core.testing.ViewModelTest` base class, which manages the main dispatcher
-and runs the Orbit container in a coroutine test.
+`ViewModelTest` base class from the project's `core/testing` package, which manages the main
+dispatcher and runs the Orbit container in a coroutine test.
 
 ```kotlin
 class HomeViewModelTest : ViewModelTest<HomeViewModel, HomeState, HomeSideEffect>() {

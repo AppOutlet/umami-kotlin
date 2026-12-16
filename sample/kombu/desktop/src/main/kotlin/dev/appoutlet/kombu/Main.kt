@@ -13,7 +13,7 @@ fun main(args: Array<String>) = nucleusApplication(args = args, dockIconFollowsW
         onCloseRequest = ::exitApplication,
         title = "Kombu",
         state = rememberWindowState(size = DpSize(width = 1000.dp, height = 700.dp)),
-        minimumSize = DpSize(width = 460.dp, height = 640.dp),
+        minimumSize = DpSize(width = 440.dp, height = 640.dp),
     ) {
         Box {
             App()

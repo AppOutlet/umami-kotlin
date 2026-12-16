@@ -4,6 +4,10 @@ Kombu is a Umami analytics client made using the [umami-kotlin](https://github.c
 
 Kombu is built with Kotlin Multiplatform and Compose Multiplatform, sharing its UI across Android, iOS, JVM/Desktop, and Web targets.
 
+### Design
+
+Kombu's designs are stored in FigCraft: [`Kombu.figcraft`](Kombu.figcraft) in this directory is the source of truth for screens, theme tokens, and components.
+
 -----
 <div>
     <a href="https://appoutlet.dev">
